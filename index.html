@@ -21,7 +21,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .tank{position:relative;overflow:hidden;border:7px solid #d8f7ff;border-radius:19px;background:#087ca6;min-height:510px;height:min(68vh,650px);box-shadow:inset 0 0 0 3px #69d4e8,0 8px 0 #a4d9e4;isolation:isolate;cursor:crosshair}
 #ocean{width:100%;height:100%;display:block;image-rendering:pixelated}
 .tank-label{position:absolute;top:15px;left:16px;color:#e7fbff;font-size:11px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 3px #03476b;pointer-events:none}
-.tank-hint{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);background:#052e4d9c;color:#eaffff;border:1px solid #ffffff55;border-radius:30px;padding:7px 13px;font-size:11px;font-weight:900;white-space:nowrap;pointer-events:none}
+.hatch-panel{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,85%);text-align:center;padding:18px;border-radius:20px;background:#062f50ef;color:#fff;border:2px solid #a8efff;box-shadow:0 10px 30px #00243b88}.hatch-panel h2{font-size:18px;margin:0 0 8px}.hatch-panel p{font-size:12px;line-height:1.5;color:#d7f6ff;margin:0 0 12px}.hatch-panel button{background:#ffb45e;color:#4b2b18;border-radius:13px;padding:12px 20px;font-weight:1000;box-shadow:0 4px 0 #bd6e38}.tank-hint{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);background:#052e4d9c;color:#eaffff;border:1px solid #ffffff55;border-radius:30px;padding:7px 13px;font-size:11px;font-weight:900;white-space:nowrap;pointer-events:none}
 .side{display:flex;flex-direction:column;gap:12px}
 .panel{background:var(--glass);border:2px solid #fff;border-radius:21px;padding:15px;box-shadow:0 7px 0 rgba(120,66,54,.15)}
 .panel h2{margin:0 0 11px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}
@@ -42,7 +42,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 <div class="app">
 <header class="top"><div class="brand"><div class="logo">🐠</div><div><h1>Pixel Aquarium</h1><p>Your own little ocean</p></div></div><div class="top-actions"><button class="top-btn" id="soundBtn" title="Toggle sound">♫ Sound</button><button class="top-btn" id="helpBtn">? Help</button></div></header>
 <main class="layout">
-<section class="tank-wrap"><div class="tank" id="tank"><canvas id="ocean" aria-label="Interactive pixel aquarium"></canvas><div class="tank-label">ROHAN'S REEF · LIVE</div><div class="tank-hint">Click the water · drag food · give your fish some love</div></div></section>
+<section class="tank-wrap"><div class="tank" id="tank"><canvas id="ocean" aria-label="Interactive pixel aquarium"></canvas><div class="tank-label">ROHAN'S REEF · LIVE</div><div class="hatch-panel" id="hatchPanel"><h2>🥚 Four mystery eggs!</h2><p>Your little ocean is waiting for its first fish. Tap below to hatch your new reef friends.</p><button id="hatchBtn">✨ Hatch my fish!</button></div><div class="tank-hint">Click the water · drag food · give your fish some love</div></div></section>
 <aside class="side">
 <section class="panel"><h2>♡ Your fish</h2><h3 class="fish-name" id="fishName">Bubbles</h3><p class="fish-sub" id="fishSpecies">Clownfish · Level 1</p><div class="stats">
 <div class="stat"><span>Hunger</span><div class="bar"><div class="fill hunger" id="hungerBar"></div></div><span id="hungerNum">78</span></div>
@@ -62,9 +62,10 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 const canvas=document.getElementById('ocean'),ctx=canvas.getContext('2d'),tank=document.getElementById('tank');
 const names=['Bubbles','Sunny','Pixel','Minty'],species=['Clownfish','Goldfish','Blue tang','Pufferfish'];
 const colors=[['#ff9a48','#fff0c4'],['#ffc84c','#fff4b2'],['#35b9e8','#e6faff'],['#63d5ae','#e4ffe8']];
-const defaults=()=>({fish:names.map((name,i)=>({name,hunger:78-i*3,love:82-i*2,clean:96,x:.2+i*.19,y:.42+(i%2)*.22,dir:i%2?1:-1,level:1,exp:0})),coins:0,selected:0,last:Date.now(),food:'flake',sound:false});
+const defaults=()=>({fish:names.map((name,i)=>({name,hunger:78-i*3,love:82-i*2,clean:96,x:.2+i*.19,y:.42+(i%2)*.22,dir:i%2?1:-1,level:1,exp:0})),coins:0,selected:0,last:Date.now(),food:'flake',sound:false,hatched:false});
 let state;try{state=JSON.parse(localStorage.getItem('pixelAquariumSave'))||defaults()}catch{state=defaults()}
 if(!state.fish||state.fish.length!==4)state=defaults();
+if(typeof state.hatched!=='boolean')state.hatched=false;
 state.fish.forEach((f,i)=>{if(!Number.isFinite(f.x)||f.x<0||f.x>1)f.x=.2+i*.19;if(!Number.isFinite(f.y)||f.y<0||f.y>1)f.y=.42+(i%2)*.22;if(!Number.isFinite(f.dir)||f.dir===0)f.dir=i%2?1:-1;});
 let W=800,H=520,scale=1,particles=[],floaters=[],foodDrops=[],ball=null,drag=null,toastTimer,frame=0;
 const save=()=>{state.last=Date.now();localStorage.setItem('pixelAquariumSave',JSON.stringify(state))};
@@ -99,9 +100,10 @@ rect(0,H*.87,W,H*.13,'#d5b77b');rect(0,H*.89,W,H*.02,'#f2d69b');
 for(let i=0;i<18;i++){let x=(i*53)%W,y=H*.88+(i%3)*H*.025;rect(x,y,8,5,['#f1d49b','#b4a178','#fff0bd'][i%3])}
 for(let i=0;i<7;i++){let x=(i*W/6+Math.sin(frame*.018+i)*15);let sway=Math.sin(frame*.025+i)*9;rect(x,H*.82,5,-H*(.08+(i%3)*.025),'#2da77f');rect(x+sway,H*.78,5,H*.07,'#49c58d')}
 }
+function drawEggs(){for(let i=0;i<4;i++){const x=W*(.2+i*.2),y=H*(.53+(i%2)*.13),s=Math.min(W,H)*.075;rect(x-s*.55,y-s*.72,s*1.1,s*1.45,'#073653');rect(x-s*.45,y-s*.62,s*.9,s*1.25,['#ffbd68','#ffe18a','#8de4f1','#a4efc4'][i]);rect(x-s*.25,y-s*.42,s*.2,s*.2,'#fff8d9');rect(x+s*.12,y+s*.18,s*.22,s*.12,'#fff8d9');rect(x-s*.16,y+s*.42,s*.34,s*.12,'#fff8d9');}}
 function draw(){frame++;ctx.clearRect(0,0,W,H);background();
 floaters.forEach((p,i)=>{p.y-=p.v;if(p.y<-10)floaters.splice(i,1);else{ctx.globalAlpha=.65;rect(p.x,p.y,3,3,'#d6ffff')}});ctx.globalAlpha=1;
-state.fish.forEach((f,i)=>{f.x+=f.dir*(.00042+(i*.00002));if(f.x>.91)f.dir=-1;if(f.x<.09)f.dir=1;f.y+=Math.sin(frame*.018+i)*.00012;f.y=Math.max(.2,Math.min(.78,f.y));drawFish(f,i)});
+if(state.hatched)state.fish.forEach((f,i)=>{f.x+=f.dir*(.00042+(i*.00002));if(f.x>.91)f.dir=-1;if(f.x<.09)f.dir=1;f.y+=Math.sin(frame*.018+i)*.00012;f.y=Math.max(.2,Math.min(.78,f.y));drawFish(f,i)});else drawEggs();
 if(ball){ball.x+=ball.vx;ball.y+=ball.vy;ball.vy+=.12;if(ball.y>H*.8){ball.y=H*.8;ball.vy*=-.65}if(ball.x>W||ball.x<0)ball.vx*=-1;rect(ball.x-7,ball.y-7,14,14,'#ffad55');rect(ball.x-3,ball.y-3,6,6,'#fff1c7')}
 foodDrops.forEach((p,i)=>{p.y+=p.v;rect(p.x,p.y,8,6,p.color);if(p.y>H*.85){foodDrops.splice(i,1);let nearest=fish();nearest.hunger=clamp(nearest.hunger+5);updateUI()}});
 particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.max(0,p.life/55);if(p.type==='heart'){rect(p.x,p.y,5,5,'#ff8db7');rect(p.x+5,p.y,5,5,'#ff8db7');rect(p.x+2,p.y+5,6,4,'#ff8db7')}else{ctx.strokeStyle='#d5ffff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.stroke()}if(p.life<=0)particles.splice(i,1)});ctx.globalAlpha=1;
@@ -114,6 +116,8 @@ function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)
 canvas.addEventListener('pointerdown',e=>{let p=pos(e);let hit=state.fish.findIndex(f=>Math.hypot(f.drawX-p.x,f.drawY-p.y)<f.drawSize*.85);if(hit>=0){state.selected=hit;care('love');return}drag={...p};canvas.setPointerCapture(e.pointerId);burst(p.x,p.y,8);floaters.push({x:p.x,y:p.y,v:1})});
 canvas.addEventListener('pointermove',e=>{if(drag)drag=pos(e)});
 canvas.addEventListener('pointerup',e=>{if(drag){let p=pos(e);foodDrops.push({x:p.x,y:p.y,v:1.5,color:state.food==='worm'?'#f2a0a1':state.food==='shrimp'?'#ff9b68':'#ffe3a1'});drag=null;care('feed')}});
+document.getElementById('hatchBtn').onclick=()=>{state.hatched=true;document.getElementById('hatchPanel').style.display='none';state.fish.forEach((f,i)=>{f.x=.2+i*.19;f.y=.42+(i%2)*.2;f.hunger=85;f.love=95});burst(W*.5,H*.5,45,'bubble');hearts(W*.5,H*.48);updateUI();save();say('They hatched! Meet your four new reef friends.');notify('Pop! Your fish have hatched!')};
+document.getElementById('hatchPanel').style.display=state.hatched?'none':'block';
 document.getElementById('feedBtn').onclick=()=>care('feed');document.getElementById('loveBtn').onclick=()=>care('love');document.getElementById('playBtn').onclick=()=>care('play');document.getElementById('cleanBtn').onclick=()=>care('clean');
 document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{state.food=b.dataset.food;document.querySelectorAll('[data-food]').forEach(x=>x.classList.toggle('selected',x===b));say('Selected '+state.food+'. Drag it into the water!')});
 document.querySelectorAll('[data-fish]').forEach(b=>b.onclick=()=>{state.selected=+b.dataset.fish;updateUI();say('You are visiting '+fish().name+'!')});
