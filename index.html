@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071d36">
+<title>Pixel Aquarium — Your little ocean</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap');
+:root{--ink:#102b48;--muted:#66829c;--orange:#ff9b45;--blue:#087eae;--glass:rgba(255,255,255,.84)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#ffbd73 0,#ff9b52 34%,#ef764b 75%,#c85b54 100%);padding:18px;overflow-x:hidden}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+.app{max-width:1180px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 14px;color:#fff}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:#fff;display:grid;place-items:center;box-shadow:0 5px 0 #d96e4c;font-size:27px}
+.brand h1{font-size:clamp(18px,3vw,27px);line-height:1;margin:0;font-weight:900;letter-spacing:-.8px}.brand p{margin:5px 0 0;color:#fff2df;font-weight:800;font-size:12px;letter-spacing:1.6px;text-transform:uppercase}
+.top-actions{display:flex;gap:8px}.top-btn{background:#fff;color:#31516d;border-radius:13px;padding:10px 13px;font-weight:900;box-shadow:0 4px 0 rgba(117,62,49,.22)}.top-btn:active,.action:active{transform:translateY(3px);box-shadow:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:stretch}
+.tank-wrap{background:rgba(255,255,255,.22);padding:9px;border:2px solid rgba(255,255,255,.55);border-radius:26px;box-shadow:0 16px 36px #793d3b40}
+.tank{position:relative;overflow:hidden;border:7px solid #d8f7ff;border-radius:19px;background:#087ca6;min-height:510px;height:min(68vh,650px);box-shadow:inset 0 0 0 3px #69d4e8,0 8px 0 #a4d9e4;isolation:isolate;cursor:crosshair}
+#ocean{width:100%;height:100%;display:block;image-rendering:pixelated}
+.tank-label{position:absolute;top:15px;left:16px;color:#e7fbff;font-size:11px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 3px #03476b;pointer-events:none}
+.tank-hint{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);background:#052e4d9c;color:#eaffff;border:1px solid #ffffff55;border-radius:30px;padding:7px 13px;font-size:11px;font-weight:900;white-space:nowrap;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--glass);border:2px solid #fff;border-radius:21px;padding:15px;box-shadow:0 7px 0 rgba(120,66,54,.15)}
+.panel h2{margin:0 0 11px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}
+.stats{display:grid;gap:10px}.stat{display:grid;grid-template-columns:64px 1fr 30px;gap:8px;align-items:center;font-size:12px;font-weight:900}.bar{height:10px;background:#e5edf2;border-radius:20px;overflow:hidden}.fill{height:100%;width:80%;border-radius:20px;transition:width .3s;background:linear-gradient(90deg,#38c9b2,#9ce56d)}.fill.hunger{background:linear-gradient(90deg,#ffb347,#ff805f)}.fill.love{background:linear-gradient(90deg,#ff78a7,#ffb1c9)}.fill.clean{background:linear-gradient(90deg,#54b8ff,#7ce4ee)}
+.fish-name{font-size:20px;font-weight:1000;margin:0}.fish-sub{color:var(--muted);font-size:11px;font-weight:800;margin:3px 0 12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action{border-radius:14px;padding:11px 8px;font-size:12px;font-weight:1000;box-shadow:0 4px 0 rgba(20,60,90,.13);transition:transform .1s,box-shadow .1s;background:#eaf6ff}.action span{display:block;font-size:19px;margin-bottom:3px}.action.feed{background:#fff0d9}.action.love{background:#ffe5ee}.action.play{background:#e6f6ff}.action.clean{background:#e1fbf7}
+.food-row{display:flex;gap:8px}.food{flex:1;border-radius:13px;background:#f2f7fb;padding:10px 4px;font-size:11px;font-weight:900}.food b{display:block;font-size:20px;margin-bottom:3px}.food.selected{outline:3px solid var(--orange);background:#fff5e8}
+.collection{display:flex;gap:7px;flex-wrap:wrap}.pet-chip{padding:7px 9px;border-radius:11px;background:#edf5fa;font-size:11px;font-weight:900}.pet-chip.active{background:#dff7f2;outline:2px solid #63cbb8}
+.message{min-height:38px;background:#edf7ff;border-radius:12px;padding:9px 11px;color:#42627c;font-size:11px;font-weight:900;line-height:1.35}
+.footer{text-align:center;color:#fff3e4;font-size:11px;font-weight:800;margin:14px auto 0}
+.modal-back{position:fixed;inset:0;background:#08243dcc;display:none;place-items:center;padding:18px;z-index:10}.modal-back.show{display:grid}.modal{width:min(430px,100%);background:#fff;border-radius:24px;padding:22px;box-shadow:0 20px 60px #001c36aa}.modal h2{margin:0 0 8px}.modal p{color:#607c94;font-size:13px;line-height:1.5}.modal input{width:100%;padding:12px;border:2px solid #d8e8f1;border-radius:12px;font:inherit;margin:8px 0}.modal .action{width:100%;background:#ffb05d;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#073653;color:white;padding:11px 16px;border-radius:30px;font-size:12px;font-weight:900;z-index:20;transition:.25s;box-shadow:0 6px 20px #00304c55}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){body{padding:11px}.layout{grid-template-columns:1fr}.tank{height:52vh;min-height:340px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}.side .panel:last-child{grid-column:1/-1}}
+@media(max-width:460px){.side{grid-template-columns:1fr}.side .panel:first-child,.side .panel:last-child{grid-column:auto}.top-btn{padding:9px}.tank{min-height:330px}.brand p{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">🐠</div><div><h1>Pixel Aquarium</h1><p>Your own little ocean</p></div></div><div class="top-actions"><button class="top-btn" id="soundBtn" title="Toggle sound">♫ Sound</button><button class="top-btn" id="helpBtn">? Help</button></div></header>
+<main class="layout">
+<section class="tank-wrap"><div class="tank" id="tank"><canvas id="ocean" aria-label="Interactive pixel aquarium"></canvas><div class="tank-label">ROHAN'S REEF · LIVE</div><div class="tank-hint">Click the water · drag food · give your fish some love</div></div></section>
+<aside class="side">
+<section class="panel"><h2>♡ Your fish</h2><h3 class="fish-name" id="fishName">Bubbles</h3><p class="fish-sub" id="fishSpecies">Clownfish · Level 1</p><div class="stats">
+<div class="stat"><span>Hunger</span><div class="bar"><div class="fill hunger" id="hungerBar"></div></div><span id="hungerNum">78</span></div>
+<div class="stat"><span>Happiness</span><div class="bar"><div class="fill love" id="loveBar"></div></div><span id="loveNum">82</span></div>
+<div class="stat"><span>Water</span><div class="bar"><div class="fill clean" id="cleanBar"></div></div><span id="cleanNum">96</span></div>
+</div></section>
+<section class="panel"><h2>✨ Care for your fish</h2><div class="actions"><button class="action feed" id="feedBtn"><span>🍤</span>Feed</button><button class="action love" id="loveBtn"><span>♡</span>Give love</button><button class="action play" id="playBtn"><span>⚽</span>Play</button><button class="action clean" id="cleanBtn"><span>🫧</span>Clean tank</button></div></section>
+<section class="panel"><h2>🍽️ Pick a snack · then drop it in!</h2><div class="food-row"><button class="food selected" data-food="flake"><b>✦</b>Flakes</button><button class="food" data-food="worm"><b>〰</b>Worm</button><button class="food" data-food="shrimp"><b>◆</b>Shrimp</button></div></section>
+<section class="panel"><h2>🐟 Reef friends</h2><div class="collection" id="collection"><button class="pet-chip active" data-fish="0">Bubbles</button><button class="pet-chip" data-fish="1">Sunny</button><button class="pet-chip" data-fish="2">Pixel</button><button class="pet-chip" data-fish="3">Minty</button></div><div class="message" id="message" style="margin-top:10px">Bubbles is happy to see you! Give them a snack.</div></section>
+</aside>
+</main><p class="footer">A tiny world that keeps swimming. Your aquarium is saved on this device.</p>
+</div>
+<div class="modal-back" id="helpModal"><div class="modal"><h2>Welcome to your aquarium!</h2><p>Look after your pixel fish just like a little virtual pet. Feed them, play, give them love and keep their water clean. Your fish's needs slowly change over time, so pop back to visit.</p><p><b>Mouse controls</b><br>• Click the water to make bubbles and little splashes.<br>• Click a fish to give it a cuddle.<br>• Choose a snack, then drag it into the tank.<br>• Click Play to toss a ball for your fish.</p><button class="action" id="closeHelp">Let's swim!</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const canvas=document.getElementById('ocean'),ctx=canvas.getContext('2d'),tank=document.getElementById('tank');
+const names=['Bubbles','Sunny','Pixel','Minty'],species=['Clownfish','Goldfish','Blue tang','Pufferfish'];
+const colors=[['#ff9a48','#fff0c4'],['#ffc84c','#fff4b2'],['#35b9e8','#e6faff'],['#63d5ae','#e4ffe8']];
+const defaults=()=>({fish:names.map((name,i)=>({name,hunger:78-i*3,love:82-i*2,clean:96,x:.2+i*.19,y:.42+(i%2)*.22,dir:i%2?1:-1,level:1,exp:0})),coins:0,selected:0,last:Date.now(),food:'flake',sound:false});
+let state;try{state=JSON.parse(localStorage.getItem('pixelAquariumSave'))||defaults()}catch{state=defaults()}
+if(!state.fish||state.fish.length!==4)state=defaults();
+let W=800,H=520,scale=1,particles=[],floaters=[],foodDrops=[],ball=null,drag=null,toastTimer,frame=0;
+const save=()=>{state.last=Date.now();localStorage.setItem('pixelAquariumSave',JSON.stringify(state))};
+const clamp=n=>Math.max(0,Math.min(100,n));
+function resize(){const r=tank.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';W=canvas.width;H=canvas.height;ctx.imageSmoothingEnabled=false}
+new ResizeObserver(resize).observe(tank);resize();
+const fish=()=>state.fish[state.selected];
+function notify(t){document.getElementById('toast').textContent=t;document.getElementById('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),1700)}
+function say(t){document.getElementById('message').textContent=t}
+function updateUI(){let f=fish();document.getElementById('fishName').textContent=f.name;document.getElementById('fishSpecies').textContent=species[state.selected]+' · Level '+f.level;[['hunger',f.hunger],['love',f.love],['clean',f.clean]].forEach(([k,v])=>{document.getElementById(k+'Bar').style.width=v+'%';document.getElementById(k+'Num').textContent=Math.round(v)});document.querySelectorAll('.pet-chip').forEach((b,i)=>b.classList.toggle('active',i===state.selected))}
+function care(kind){let f=fish();if(kind==='feed'){f.hunger=clamp(f.hunger+24);f.love=clamp(f.love+3);f.exp+=5;say(f.name+' munches happily. Yum!');notify('Snack time! +5 friendship')}if(kind==='love'){f.love=clamp(f.love+19);f.exp+=4;say(f.name+' wiggles with happiness.');hearts(f.x*W,f.y*H);notify(f.name+' feels loved!')}if(kind==='play'){f.love=clamp(f.love+12);f.hunger=clamp(f.hunger-3);f.exp+=7;ball={x:W*.5,y:H*.35,vx:2,vy:-3};say(f.name+' is chasing the ball!');notify('Play time! +7 friendship')}if(kind==='clean'){f.clean=clamp(f.clean+30);state.fish.forEach(x=>x.clean=clamp(x.clean+12));say('Fresh, sparkling water for everyone!');notify('Tank cleaned!')}if(f.exp>=25){f.level++;f.exp=0;notify(f.name+' grew to level '+f.level+'!')}updateUI();save()}
+function hearts(x,y){for(let i=0;i<7;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,life:55,type:'heart'})}
+function burst(x,y,n=10,type='bubble'){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-Math.random()*2-.3,life:40+Math.random()*35,type})}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function drawFish(f,i){let x=f.x*W,y=f.y*H,sz=Math.min(W,H)*.065,dir=f.dir;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);let c=colors[i][0],light=colors[i][1],bob=Math.sin(frame*.055+i*2)*3;
+ctx.translate(0,bob);
+rect(-sz*.55,-sz*.28,sz*.95,sz*.55,c);rect(-sz*.28,-sz*.4,sz*.4,sz*.12,light);rect(-sz*.3,sz*.22,sz*.4,sz*.12,light);
+rect(-sz*.78,-sz*.12,sz*.25,sz*.24,c);rect(sz*.28,-sz*.08,sz*.28,sz*.18,light);
+rect(-sz*.1,-sz*.22,sz*.14,sz*.14,'#12314b');rect(-sz*.07,-sz*.2,sz*.045,sz*.045,'#fff');
+rect(-sz*.5,-sz*.12,sz*.12,sz*.12,light);rect(-sz*.55,sz*.03,sz*.1,sz*.1,light);
+if(i===3){rect(-sz*.4,-sz*.52,sz*.2,sz*.12,c);rect(sz*.12,-sz*.52,sz*.2,sz*.12,c);rect(-sz*.22,sz*.28,sz*.1,sz*.1,'#12314b')}
+if(i===2){rect(-sz*.18,-sz*.48,sz*.45,sz*.12,c);rect(-sz*.18,sz*.38,sz*.45,sz*.12,c)}
+ctx.restore();f.drawX=x;f.drawY=y;f.drawSize=sz;
+}
+function background(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#078db6');g.addColorStop(.65,'#075a87');g.addColorStop(1,'#073b68');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<7;i++){let x=(i*137+frame*.12)%(W+80)-40;ctx.globalAlpha=.09;ctx.fillStyle='#d8ffff';ctx.beginPath();ctx.arc(x,H*.12,20+i*7,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+rect(0,H*.87,W,H*.13,'#d5b77b');rect(0,H*.89,W,H*.02,'#f2d69b');
+for(let i=0;i<18;i++){let x=(i*53)%W,y=H*.88+(i%3)*H*.025;rect(x,y,8,5,['#f1d49b','#b4a178','#fff0bd'][i%3])}
+for(let i=0;i<7;i++){let x=(i*W/6+Math.sin(frame*.018+i)*15);let sway=Math.sin(frame*.025+i)*9;rect(x,H*.82,5,-H*(.08+(i%3)*.025),'#2da77f');rect(x+sway,H*.78,5,H*.07,'#49c58d')}
+}
+function draw(){frame++;ctx.clearRect(0,0,W,H);background();
+floaters.forEach((p,i)=>{p.y-=p.v;if(p.y<-10)floaters.splice(i,1);else{ctx.globalAlpha=.65;rect(p.x,p.y,3,3,'#d6ffff')}});ctx.globalAlpha=1;
+state.fish.forEach((f,i)=>{f.x+=f.dir*(.00042+(i*.00002));if(f.x>.91)f.dir=-1;if(f.x<.09)f.dir=1;f.y+=Math.sin(frame*.018+i)*.00012;f.y=Math.max(.2,Math.min(.78,f.y));drawFish(f,i)});
+if(ball){ball.x+=ball.vx;ball.y+=ball.vy;ball.vy+=.12;if(ball.y>H*.8){ball.y=H*.8;ball.vy*=-.65}if(ball.x>W||ball.x<0)ball.vx*=-1;rect(ball.x-7,ball.y-7,14,14,'#ffad55');rect(ball.x-3,ball.y-3,6,6,'#fff1c7')}
+foodDrops.forEach((p,i)=>{p.y+=p.v;rect(p.x,p.y,8,6,p.color);if(p.y>H*.85){foodDrops.splice(i,1);let nearest=fish();nearest.hunger=clamp(nearest.hunger+5);updateUI()}});
+particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.max(0,p.life/55);if(p.type==='heart'){rect(p.x,p.y,5,5,'#ff8db7');rect(p.x+5,p.y,5,5,'#ff8db7');rect(p.x+2,p.y+5,6,4,'#ff8db7')}else{ctx.strokeStyle='#d5ffff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.stroke()}if(p.life<=0)particles.splice(i,1)});ctx.globalAlpha=1;
+if(drag){rect(drag.x-5,drag.y-4,10,8,'#ffe3a1');rect(drag.x-2,drag.y-7,4,3,'#fff')}
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+canvas.addEventListener('pointerdown',e=>{let p=pos(e);let hit=state.fish.findIndex(f=>Math.hypot(f.drawX-p.x,f.drawY-p.y)<f.drawSize*.85);if(hit>=0){state.selected=hit;care('love');return}drag={...p};canvas.setPointerCapture(e.pointerId);burst(p.x,p.y,8);floaters.push({x:p.x,y:p.y,v:1})});
+canvas.addEventListener('pointermove',e=>{if(drag)drag=pos(e)});
+canvas.addEventListener('pointerup',e=>{if(drag){let p=pos(e);foodDrops.push({x:p.x,y:p.y,v:1.5,color:state.food==='worm'?'#f2a0a1':state.food==='shrimp'?'#ff9b68':'#ffe3a1'});drag=null;care('feed')}});
+document.getElementById('feedBtn').onclick=()=>care('feed');document.getElementById('loveBtn').onclick=()=>care('love');document.getElementById('playBtn').onclick=()=>care('play');document.getElementById('cleanBtn').onclick=()=>care('clean');
+document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{state.food=b.dataset.food;document.querySelectorAll('[data-food]').forEach(x=>x.classList.toggle('selected',x===b));say('Selected '+state.food+'. Drag it into the water!')});
+document.querySelectorAll('[data-fish]').forEach(b=>b.onclick=()=>{state.selected=+b.dataset.fish;updateUI();say('You are visiting '+fish().name+'!')});
+document.getElementById('soundBtn').onclick=e=>{state.sound=!state.sound;e.currentTarget.textContent=state.sound?'♫ Sound on':'♫ Sound';notify(state.sound?'Sound effects enabled':'Sound off')};
+const modal=document.getElementById('helpModal');document.getElementById('helpBtn').onclick=()=>modal.classList.add('show');document.getElementById('closeHelp').onclick=()=>modal.classList.remove('show');
+let elapsed=Math.max(0,Math.min(8,(Date.now()-(state.last||Date.now()))/3600000));state.fish.forEach(f=>{f.hunger=clamp(f.hunger-elapsed*2);f.love=clamp(f.love-elapsed*1.2);f.clean=clamp(f.clean-elapsed*.8)});
+setInterval(()=>{state.fish.forEach(f=>{f.hunger=clamp(f.hunger-.35);f.love=clamp(f.love-.2);f.clean=clamp(f.clean-.12)});updateUI();save()},60000);
+updateUI();save();
+})();
+</script>
+</body></html>
