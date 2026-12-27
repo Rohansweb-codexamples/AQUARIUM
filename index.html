@@ -82,18 +82,44 @@ function care(kind){let f=fish();if(kind==='feed'){f.hunger=clamp(f.hunger+24);f
 function hearts(x,y){for(let i=0;i<7;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,life:55,type:'heart'})}
 function burst(x,y,n=10,type='bubble'){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-Math.random()*2-.3,life:40+Math.random()*35,type})}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function drawFish(f,i){let x=f.x*W,y=f.y*H,sz=Math.min(W,H)*.105,dir=f.dir;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);let c=colors[i][0],light=colors[i][1],bob=Math.sin(frame*.055+i*2)*3;
-ctx.translate(0,bob);
-/* bold pixel outline makes every pet easy to spot */
-rect(-sz*.84,-sz*.38,sz*1.18,sz*.78,'#063653');
-rect(-sz*.78,-sz*.32,sz*1.06,sz*.66,c);
-rect(-sz*.55,-sz*.28,sz*.95,sz*.55,c);rect(-sz*.28,-sz*.4,sz*.4,sz*.12,light);rect(-sz*.3,sz*.22,sz*.4,sz*.12,light);
-rect(-sz*.78,-sz*.12,sz*.25,sz*.24,c);rect(sz*.28,-sz*.08,sz*.28,sz*.18,light);
-rect(-sz*.1,-sz*.22,sz*.14,sz*.14,'#12314b');rect(-sz*.07,-sz*.2,sz*.045,sz*.045,'#fff');
-rect(-sz*.5,-sz*.12,sz*.12,sz*.12,light);rect(-sz*.55,sz*.03,sz*.1,sz*.1,light);
-if(i===3){rect(-sz*.4,-sz*.52,sz*.2,sz*.12,c);rect(sz*.12,-sz*.52,sz*.2,sz*.12,c);rect(-sz*.22,sz*.28,sz*.1,sz*.1,'#12314b')}
-if(i===2){rect(-sz*.18,-sz*.48,sz*.45,sz*.12,c);rect(-sz*.18,sz*.38,sz*.45,sz*.12,c)}
-ctx.restore();f.drawX=x;f.drawY=y;f.drawSize=sz;
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let n=1;n<points.length;n++)ctx.lineTo(points[n][0],points[n][1]);ctx.closePath();ctx.fill()}
+function drawFish(f,i){
+ const x=f.x*W,y=f.y*H,sz=Math.min(W,H)*.145,dir=f.dir;
+ const swim=Math.sin(frame*.19+i*1.7),tail=Math.sin(frame*.32+i*2.1)*.22,bob=Math.sin(frame*.055+i*2)*5;
+ const c=colors[i][0],light=colors[i][1],dark=['#b94c35','#c17a18','#12618d','#248c70'][i];
+ ctx.save();ctx.translate(x,y+bob);ctx.scale(dir,1);
+ // Tail flicks from side to side, with a dark pixel-art outline.
+ ctx.save();ctx.translate(-sz*.72,0);ctx.rotate(tail);
+ poly([[-sz*.08,0],[-sz*.78,-sz*.48],[-sz*.68,0],[-sz*.78,sz*.48]],'#073653');
+ poly([[-sz*.12,0],[-sz*.7,-sz*.39],[-sz*.61,0],[-sz*.7,sz*.39]],c);
+ ctx.restore();
+ // Top and bottom fins gently flutter.
+ const fin=Math.sin(frame*.24+i)*.12;
+ ctx.save();ctx.translate(-sz*.12,-sz*.28);ctx.rotate(fin);
+ poly([[-sz*.25,0],[sz*.12,-sz*.42],[sz*.36,-sz*.08]],'#073653');
+ poly([[-sz*.19,-sz*.02],[sz*.1,-sz*.34],[sz*.27,-sz*.08]],light);ctx.restore();
+ ctx.save();ctx.translate(-sz*.08,sz*.28);ctx.rotate(-fin);
+ poly([[-sz*.2,0],[sz*.18,sz*.36],[sz*.35,sz*.02]],'#073653');
+ poly([[-sz*.13,0],[sz*.14,sz*.27],[sz*.27,sz*.03]],c);ctx.restore();
+ // Main body: layered chunky silhouette, highlight and belly.
+ poly([[-sz*.78,-sz*.02],[-sz*.64,-sz*.39],[-sz*.32,-sz*.57],[sz*.36,-sz*.52],[sz*.68,-sz*.23],[sz*.78,0],[sz*.65,sz*.3],[sz*.3,sz*.5],[-sz*.35,sz*.48],[-sz*.67,sz*.28]],'#073653');
+ poly([[-sz*.7,-sz*.02],[-sz*.57,-sz*.34],[-sz*.28,-sz*.49],[sz*.32,-sz*.45],[sz*.59,-sz*.2],[sz*.68,0],[sz*.57,sz*.25],[sz*.26,sz*.42],[-sz*.31,sz*.4],[-sz*.58,sz*.23]],c);
+ poly([[-sz*.43,sz*.18],[-sz*.18,sz*.34],[sz*.28,sz*.33],[sz*.48,sz*.2],[sz*.22,sz*.39],[-sz*.26,sz*.38]],light);
+ // Species markings.
+ if(i===0){rect(-sz*.39,-sz*.43,sz*.13,sz*.82,'#fff2d4');rect(sz*.02,-sz*.48,sz*.13,sz*.92,'#fff2d4');rect(sz*.4,-sz*.34,sz*.1,sz*.67,'#fff2d4')}
+ if(i===1){rect(-sz*.12,-sz*.47,sz*.12,sz*.91,'#ffe99b');rect(sz*.25,-sz*.43,sz*.1,sz*.82,'#ffe99b')}
+ if(i===2){rect(-sz*.35,-sz*.4,sz*.12,sz*.78,'#b9f2ff');rect(sz*.05,-sz*.45,sz*.1,sz*.88,'#b9f2ff');rect(sz*.39,-sz*.3,sz*.08,sz*.58,'#b9f2ff')}
+ if(i===3){for(let k=0;k<5;k++)rect(-sz*.32+(k%3)*sz*.25,-sz*.25+Math.floor(k/3)*sz*.25,sz*.07,sz*.07,'#d9fff0')}
+ // Eye, glint, cheek and tiny smile.
+ rect(sz*.38,-sz*.2,sz*.18,sz*.2,'#073653');rect(sz*.42,-sz*.18,sz*.1,sz*.12,'#fff');
+ rect(sz*.46,-sz*.15,sz*.045,sz*.05,'#17324a');
+ rect(sz*.53,sz*.08,sz*.07,sz*.055,'#ffb0a2');
+ ctx.strokeStyle='#713e39';ctx.lineWidth=Math.max(1,sz*.035);ctx.beginPath();ctx.moveTo(sz*.48,sz*.2);ctx.quadraticCurveTo(sz*.58,sz*.28,sz*.65,sz*.2);ctx.stroke();
+ // Little puffer spikes and fins.
+ if(i===3){for(let k=0;k<7;k++){let a=-2.7+k*.45,px=Math.cos(a)*sz*.53,py=Math.sin(a)*sz*.43;poly([[px,py],[px+Math.cos(a)*sz*.16,py+Math.sin(a)*sz*.16],[px+Math.cos(a+.45)*sz*.07,py+Math.sin(a+.45)*sz*.07]],'#e5fff0')}}
+ // Soft moving bubble trail.
+ if(frame%5===i){ctx.globalAlpha=.7;ctx.strokeStyle='#d8fbff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-sz*.95,-sz*.28-(frame%35),3,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
+ ctx.restore();f.drawX=x;f.drawY=y+bob;f.drawSize=sz;
 }
 function background(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#078db6');g.addColorStop(.65,'#075a87');g.addColorStop(1,'#073b68');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 for(let i=0;i<7;i++){let x=(i*137+frame*.12)%(W+80)-40;ctx.globalAlpha=.09;ctx.fillStyle='#d8ffff';ctx.beginPath();ctx.arc(x,H*.12,20+i*7,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
@@ -104,7 +130,7 @@ for(let i=0;i<7;i++){let x=(i*W/6+Math.sin(frame*.018+i)*15);let sway=Math.sin(f
 function drawEggs(){for(let i=0;i<4;i++){const x=W*(.2+i*.2),y=H*(.53+(i%2)*.13),s=Math.min(W,H)*.075;rect(x-s*.55,y-s*.72,s*1.1,s*1.45,'#073653');rect(x-s*.45,y-s*.62,s*.9,s*1.25,['#ffbd68','#ffe18a','#8de4f1','#a4efc4'][i]);rect(x-s*.25,y-s*.42,s*.2,s*.2,'#fff8d9');rect(x+s*.12,y+s*.18,s*.22,s*.12,'#fff8d9');rect(x-s*.16,y+s*.42,s*.34,s*.12,'#fff8d9');}}
 function draw(){frame++;ctx.clearRect(0,0,W,H);background();
 floaters.forEach((p,i)=>{p.y-=p.v;if(p.y<-10)floaters.splice(i,1);else{ctx.globalAlpha=.65;rect(p.x,p.y,3,3,'#d6ffff')}});ctx.globalAlpha=1;
-if(state.hatched)state.fish.forEach((f,i)=>{f.x+=f.dir*(.00042+(i*.00002));if(f.x>.91)f.dir=-1;if(f.x<.09)f.dir=1;f.y+=Math.sin(frame*.018+i)*.00012;f.y=Math.max(.2,Math.min(.78,f.y));drawFish(f,i)});else drawEggs();
+if(state.hatched)state.fish.forEach((f,i)=>{f.x+=f.dir*(.00105+(i*.00013));if(f.x>.88){f.x=.88;f.dir=-1}if(f.x<.12){f.x=.12;f.dir=1}f.y=Math.max(.22,Math.min(.76,(f.baseY??(.39+(i%2)*.24))+Math.sin(frame*.025+i*1.8)*.075));drawFish(f,i)});else drawEggs();
 if(ball){ball.x+=ball.vx;ball.y+=ball.vy;ball.vy+=.12;if(ball.y>H*.8){ball.y=H*.8;ball.vy*=-.65}if(ball.x>W||ball.x<0)ball.vx*=-1;rect(ball.x-7,ball.y-7,14,14,'#ffad55');rect(ball.x-3,ball.y-3,6,6,'#fff1c7')}
 foodDrops.forEach((p,i)=>{p.y+=p.v;rect(p.x,p.y,8,6,p.color);if(p.y>H*.85){foodDrops.splice(i,1);let nearest=fish();nearest.hunger=clamp(nearest.hunger+5);updateUI()}});
 particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.max(0,p.life/55);if(p.type==='heart'){rect(p.x,p.y,5,5,'#ff8db7');rect(p.x+5,p.y,5,5,'#ff8db7');rect(p.x+2,p.y+5,6,4,'#ff8db7')}else{ctx.strokeStyle='#d5ffff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.stroke()}if(p.life<=0)particles.splice(i,1)});ctx.globalAlpha=1;
