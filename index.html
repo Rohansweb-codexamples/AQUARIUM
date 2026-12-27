@@ -65,10 +65,12 @@ const colors=[['#ff9a48','#fff0c4'],['#ffc84c','#fff4b2'],['#35b9e8','#e6faff'],
 const defaults=()=>({fish:names.map((name,i)=>({name,hunger:78-i*3,love:82-i*2,clean:96,x:.2+i*.19,y:.42+(i%2)*.22,dir:i%2?1:-1,level:1,exp:0})),coins:0,selected:0,last:Date.now(),food:'flake',sound:false});
 let state;try{state=JSON.parse(localStorage.getItem('pixelAquariumSave'))||defaults()}catch{state=defaults()}
 if(!state.fish||state.fish.length!==4)state=defaults();
+state.fish.forEach((f,i)=>{if(!Number.isFinite(f.x)||f.x<0||f.x>1)f.x=.2+i*.19;if(!Number.isFinite(f.y)||f.y<0||f.y>1)f.y=.42+(i%2)*.22;if(!Number.isFinite(f.dir)||f.dir===0)f.dir=i%2?1:-1;});
 let W=800,H=520,scale=1,particles=[],floaters=[],foodDrops=[],ball=null,drag=null,toastTimer,frame=0;
 const save=()=>{state.last=Date.now();localStorage.setItem('pixelAquariumSave',JSON.stringify(state))};
 const clamp=n=>Math.max(0,Math.min(100,n));
-function resize(){const r=tank.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';W=canvas.width;H=canvas.height;ctx.imageSmoothingEnabled=false}
+function resize(){const r=tank.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(window.devicePixelRatio||1,2);W=Math.max(1,Math.round(r.width*d));H=Math.max(1,Math.round(r.height*d));canvas.width=W;canvas.height=H;canvas.style.width='100%';canvas.style.height='100%';ctx.imageSmoothingEnabled=false}
+window.addEventListener('resize',resize);
 new ResizeObserver(resize).observe(tank);resize();
 const fish=()=>state.fish[state.selected];
 let audioCtx;function sfx(freq=620){if(!state.sound)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.035,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.11);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.12)}catch{}}\nfunction notify(t){sfx(720);document.getElementById('toast').textContent=t;document.getElementById('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),1700)}
@@ -78,8 +80,11 @@ function care(kind){let f=fish();if(kind==='feed'){f.hunger=clamp(f.hunger+24);f
 function hearts(x,y){for(let i=0;i<7;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,life:55,type:'heart'})}
 function burst(x,y,n=10,type='bubble'){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-Math.random()*2-.3,life:40+Math.random()*35,type})}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function drawFish(f,i){let x=f.x*W,y=f.y*H,sz=Math.min(W,H)*.065,dir=f.dir;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);let c=colors[i][0],light=colors[i][1],bob=Math.sin(frame*.055+i*2)*3;
+function drawFish(f,i){let x=f.x*W,y=f.y*H,sz=Math.min(W,H)*.105,dir=f.dir;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);let c=colors[i][0],light=colors[i][1],bob=Math.sin(frame*.055+i*2)*3;
 ctx.translate(0,bob);
+/* bold pixel outline makes every pet easy to spot */
+rect(-sz*.84,-sz*.38,sz*1.18,sz*.78,'#063653');
+rect(-sz*.78,-sz*.32,sz*1.06,sz*.66,c);
 rect(-sz*.55,-sz*.28,sz*.95,sz*.55,c);rect(-sz*.28,-sz*.4,sz*.4,sz*.12,light);rect(-sz*.3,sz*.22,sz*.4,sz*.12,light);
 rect(-sz*.78,-sz*.12,sz*.25,sz*.24,c);rect(sz*.28,-sz*.08,sz*.28,sz*.18,light);
 rect(-sz*.1,-sz*.22,sz*.14,sz*.14,'#12314b');rect(-sz*.07,-sz*.2,sz*.045,sz*.045,'#fff');
@@ -102,6 +107,8 @@ foodDrops.forEach((p,i)=>{p.y+=p.v;rect(p.x,p.y,8,6,p.color);if(p.y>H*.85){foodD
 particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.max(0,p.life/55);if(p.type==='heart'){rect(p.x,p.y,5,5,'#ff8db7');rect(p.x+5,p.y,5,5,'#ff8db7');rect(p.x+2,p.y+5,6,4,'#ff8db7')}else{ctx.strokeStyle='#d5ffff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.stroke()}if(p.life<=0)particles.splice(i,1)});ctx.globalAlpha=1;
 if(drag){rect(drag.x-5,drag.y-4,10,8,'#ffe3a1');rect(drag.x-2,drag.y-7,4,3,'#fff')}
 requestAnimationFrame(draw)}
+/* Start only after the canvas has a real drawing surface. */
+resize();
 requestAnimationFrame(draw);
 function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 canvas.addEventListener('pointerdown',e=>{let p=pos(e);let hit=state.fish.findIndex(f=>Math.hypot(f.drawX-p.x,f.drawY-p.y)<f.drawSize*.85);if(hit>=0){state.selected=hit;care('love');return}drag={...p};canvas.setPointerCapture(e.pointerId);burst(p.x,p.y,8);floaters.push({x:p.x,y:p.y,v:1})});
