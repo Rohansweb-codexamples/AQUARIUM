@@ -20,6 +20,55 @@
 .catch-screen{z-index:50;overflow:hidden;background:#06334c}.catch-screen.show{display:block}.catch-head{position:absolute;z-index:2;top:15px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.catch-head h2{margin:4px 0;font-size:24px}.catch-head p{margin:0;color:#c6eaf3;font-size:12px;font-weight:800}.catch-score{padding:10px 13px;border:1px solid #ffffff55;border-radius:12px;background:#052d49d9;font-size:12px;font-weight:1000}.catch-score span{color:#ffd477}.catch-exit{background:#f5fbff}.catch-screen #catchCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}.catch-controls{position:absolute;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px}.catch-arrow{width:72px;height:62px;border:1px solid #ffffff88;border-radius:18px;background:#f3fbff;color:#16445c;font-size:32px;font-weight:1000;box-shadow:0 6px 0 #001d31}.catch-overlay-message{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));padding:24px;border:1px solid #ffffffa8;border-radius:22px;background:#f7fcfff2;color:#17435d;text-align:center;box-shadow:0 20px 60px #001c36aa}.catch-overlay-message h3{margin:0 0 8px;font-size:22px}.catch-overlay-message p{color:#607c94;font-size:13px;line-height:1.5}.toast{position:fixed;z-index:60;left:50%;bottom:20px;transform:translate(-50%,20px);padding:11px 16px;border-radius:30px;background:#073653;color:white;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 6px 20px #00304c55}.toast.show{transform:translate(-50%,0);opacity:1}
 @media(max-width:760px){.top{top:6px;left:6px;right:6px;padding:7px 9px;border-radius:15px}.logo{width:34px;height:34px}.brand{gap:8px}.brand h1{font-size:15px}.brand p{display:none}.top-actions{gap:4px}.top-btn{padding:8px 9px;font-size:10px}.tank-label{top:62px;left:9px;font-size:8px}.game-hud{top:62px;right:7px;gap:4px}.hud-pill,.game-button{padding:7px 8px;font-size:9px}.hud-pill strong{font-size:12px}.egg-hint{top:105px;font-size:9px}.dpad{left:8px;bottom:9px;grid-template-columns:39px 39px 39px;grid-template-rows:39px 39px 39px;padding:5px}.float-nav{right:8px;bottom:9px;gap:4px;padding:5px}.float-nav button{padding:10px 9px;font-size:9px}.pick-grid,.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pick-card{min-height:100px}.care-screen{padding:12px}.care-screen>.screen-heading{margin:4px auto 12px}.screen-heading h2{font-size:21px}.side{grid-template-columns:1fr}.panel{padding:13px}.catch-head{top:9px;left:9px;right:9px;align-items:flex-start}.catch-head h2{font-size:18px}.catch-head p{max-width:230px;font-size:10px}.catch-score{font-size:10px;padding:8px}.catch-exit{padding:8px 9px;font-size:10px}.catch-arrow{width:64px;height:58px}}
 @media(max-width:390px){.brand h1{font-size:13px}.top-btn{padding:7px 7px}.game-hud{top:58px}.egg-hint{top:99px}.float-nav button{padding:9px 7px}.dpad{transform:scale(.9);transform-origin:bottom left}.actions{grid-template-columns:repeat(2,1fr)}}
+
+/* GAME-FIRST PRESENTATION */
+.top{display:none!important}
+.app,.layout,.layout>section,.tank-wrap,.tank{position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:0}
+.tank{border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#087da5}
+#ocean{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tank:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#001c3538 0%,transparent 24%,transparent 65%,#001a2d55 100%);z-index:1}
+.tank-label,.tank-hint,.scene-bar{display:none!important}
+.game-hud{top:18px;left:18px;right:auto;display:flex;gap:9px;align-items:center;padding:8px 10px;border:2px solid #ffffffa8;border-radius:18px;background:linear-gradient(180deg,#174d6eef,#082d4bef);box-shadow:0 5px 0 #06243c,0 12px 28px #001b3570;z-index:8}
+.game-hud:before{content:"MY WORLD";padding:0 9px;color:#dffaff;font-size:11px;font-weight:1000;letter-spacing:1.5px}
+.hud-pill{border:1px solid #ffffff50;background:#07314c;border-radius:12px;padding:8px 12px}
+.game-button{border:2px solid #fff2d9;border-radius:12px;box-shadow:0 3px 0 #b96136}
+.egg-hint{top:86px;left:50%;z-index:8;background:#082e49ef;border:2px solid #ffffff8a;border-radius:14px;box-shadow:0 4px 0 #06243c;padding:10px 16px;font-size:12px}
+.dpad{left:22px;bottom:24px;z-index:9;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px;padding:8px;border:2px solid #ffffffa8;border-radius:50%;background:radial-gradient(circle,#24658aeb,#082f4fef);box-shadow:0 5px 0 #05243b,0 12px 30px #001b3570}
+.dpad button{border:2px solid #ffffff9c;border-radius:13px;background:linear-gradient(#f9ffff,#bfe8f4);color:#14506b;font-size:19px;box-shadow:0 3px 0 #79aebf}
+.dpad .center{border-radius:50%;background:linear-gradient(#ffd28b,#ff9d58);color:#67391d;font-size:8px;box-shadow:0 3px 0 #b86b3d}
+.float-nav{left:50%;right:auto;bottom:24px;transform:translateX(-50%);display:flex;gap:8px;padding:9px;border:2px solid #ffffffa8;border-radius:22px;background:linear-gradient(180deg,#174d6eef,#082d4bef);box-shadow:0 5px 0 #06243c,0 12px 28px #001b3570;z-index:10}
+.float-nav button{min-width:76px;min-height:55px;padding:8px 12px;border:2px solid #ffffff5c;border-radius:15px;background:linear-gradient(#f9ffff,#d5f2f8);color:#17445c;font-size:11px;font-weight:1000;box-shadow:0 3px 0 #83b9c9}
+.float-nav button:before{display:block;margin-bottom:3px;font-size:18px;line-height:1}
+#worldsBtn:before{content:"WORLD"}#careBtn:before{content:"CARE"}#settingsBtn:before{content:"SET"}#catchGameBtn:before{content:"PLAY"}
+.float-nav button:last-child{background:linear-gradient(#ffcf88,#ff9859);color:#633a20;box-shadow:0 3px 0 #bd673b}
+.welcome{background:linear-gradient(180deg,#073c5d55,#041b36aa),url('https://images.unsplash.com/photo-1535591273668-578e31182c4f?auto=format&fit=crop&w=1800&q=85') center/cover}
+.welcome-card{position:relative;width:min(850px,96vw);padding:clamp(22px,4vw,42px);border:3px solid #ffffffd9;border-radius:30px;background:linear-gradient(145deg,#f8fffff5,#dff5fbf2);box-shadow:0 10px 0 #0a4563,0 30px 90px #00162bbd}
+.welcome-card:before{content:"PIXEL WILDLIFE ADVENTURE";display:block;width:max-content;max-width:100%;margin:0 auto 12px;padding:8px 14px;border-radius:30px;background:#0c5474;color:#dffaff;font-size:10px;font-weight:1000;letter-spacing:2px}
+.welcome-head .eyebrow{display:none}.welcome-head h1{font-size:clamp(32px,6vw,58px);letter-spacing:-2px;color:#0b3e59;text-shadow:0 3px #bcebf0}
+.welcome-head p{max-width:520px;margin:8px auto 22px;font-size:14px;line-height:1.6}
+.pick-title{text-align:center;text-transform:uppercase;letter-spacing:1.5px;color:#42657b}
+.pick-card{min-height:130px;border:2px solid #cde6ee;border-radius:20px;box-shadow:0 5px 0 #c4dfe8}
+.pick-card.active{border-color:#ff9b55;box-shadow:0 0 0 3px #ff9b552b,0 5px 0 #e8ad7d}
+.start-btn{min-width:230px;border:2px solid #fff0d5;border-radius:16px;font-size:15px;box-shadow:0 5px 0 #c66a40,0 10px 22px #a65a3c30}
+.world-screen{background:linear-gradient(135deg,#073c5ddd,#041a32f2)}
+.world-shell{border:3px solid #fff;border-radius:28px;box-shadow:0 9px 0 #092e48,0 25px 70px #00172a99}
+.world-card{min-height:220px;border:3px solid #fff;border-radius:22px;box-shadow:0 6px 0 #0b344d,0 12px 24px #173c5233;transition:transform .15s}
+.world-card:active{transform:translateY(4px);box-shadow:0 2px 0 #0b344d}
+.care-screen{background:linear-gradient(135deg,#073c5def,#041a32f5)}
+.panel{border:2px solid #fff;border-radius:20px;box-shadow:0 5px 0 #a8c9d3,0 10px 24px #00182b35}
+.catch-controls{bottom:26px}.catch-arrow{border:2px solid #fff;border-radius:18px;box-shadow:0 5px 0 #7eb1c1}
+@media(max-width:760px){
+ .game-hud{top:9px;left:8px;gap:5px;padding:6px}.game-hud:before{font-size:8px;padding:0 4px}
+ .hud-pill,.game-button{padding:7px 8px;font-size:9px}
+ .egg-hint{top:62px;font-size:9px;max-width:90%;white-space:normal;text-align:center}
+ .dpad{left:8px;bottom:10px;transform:scale(.88);transform-origin:bottom left}
+ .float-nav{bottom:10px;gap:4px;padding:6px;border-radius:17px}
+ .float-nav button{min-width:58px;min-height:48px;padding:6px 7px;font-size:9px}
+ .float-nav button:before{font-size:12px}
+ .welcome-card{max-height:96dvh;overflow:auto}.pick-card{min-height:106px}.world-card{min-height:155px}
+}
+@media(max-width:430px){.game-hud:before{display:none}.float-nav{left:auto;right:7px;transform:none}.float-nav button{min-width:49px;padding:5px}.dpad{transform:scale(.78)}}
+
 </style>
 </head>
 <body>
