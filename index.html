@@ -133,8 +133,7 @@ function drawCreature(f,i){
   if(f.dir<0)ctx.scale(-1,1);
   const groundScene=state.scene!=='reef';
   const anchorY=groundScene?(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95):0;
-  ctx.drawImage(image,-size/2,-size, size,size);
-  if(groundScene)ctx.translate(0,(anchorY-f.y)*H);
+  ctx.drawImage(image,-size/2,(anchorY-f.y)*H-size,size,size);
   ctx.restore();f.drawX=x;f.drawY=y+bob-(state.scene==='reef'?0:size*.5);f.drawSize=size*.46;
   return;
  }
