@@ -67,7 +67,7 @@ const defaults=()=>({fish:names.map((name,i)=>({name,hunger:78-i*3,love:82-i*2,c
 let state;try{state=JSON.parse(localStorage.getItem('pixelAquariumSave'))||defaults()}catch{state=defaults()}
 if(!state.fish||state.fish.length!==4)state=defaults();
 if(typeof state.hatched!=='boolean')state.hatched=false;
-state.fish.forEach((f,i)=>{if(!Number.isFinite(f.x)||f.x<0||f.x>1)f.x=.2+i*.19;if(!Number.isFinite(f.homeX)||f.homeX<.1||f.homeX>.9)f.homeX=f.x;if(state.scene!=='reef')f.baseY=.90;else if(!Number.isFinite(f.baseY)||f.baseY<.25||f.baseY>.8)f.baseY=.42+(i%2)*.18;if(!Number.isFinite(f.y)||f.y<0||f.y>1)f.y=state.scene==='reef'?.42+(i%2)*.22:.90;if(!Number.isFinite(f.dir)||f.dir===0)f.dir=i%2?1:-1;});
+state.fish.forEach((f,i)=>{if(!Number.isFinite(f.x)||f.x<0||f.x>1)f.x=.2+i*.19;if(!Number.isFinite(f.homeX)||f.homeX<.1||f.homeX>.9)f.homeX=f.x;if(state.scene!=='reef')f.baseY=state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95;else if(!Number.isFinite(f.baseY)||f.baseY<.25||f.baseY>.8)f.baseY=.42+(i%2)*.18;if(!Number.isFinite(f.y)||f.y<0||f.y>1)f.y=state.scene==='reef'?.42+(i%2)*.22:(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95);if(!Number.isFinite(f.dir)||f.dir===0)f.dir=i%2?1:-1;});
 let W=800,H=520,scale=1,particles=[],floaters=[],foodDrops=[],ball=null,drag=null,toastTimer,frame=0;
 const save=()=>{state.last=Date.now();localStorage.setItem('pixelAquariumSave',JSON.stringify(state))};
 const clamp=n=>Math.max(0,Math.min(100,n));
@@ -132,9 +132,10 @@ function drawCreature(f,i){
   ctx.save();ctx.translate(x,y+bob);ctx.imageSmoothingEnabled=false;
   if(f.dir<0)ctx.scale(-1,1);
   const groundScene=state.scene!=='reef';
-  const footAnchor=groundScene?size*.34:0;
-  ctx.drawImage(image,-size/2,-size/2-footAnchor,size,size);
-  ctx.restore();f.drawX=x;f.drawY=y+bob-(state.scene==='reef'?0:size*.16);f.drawSize=size*.46;
+  const anchorY=groundScene?(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95):0;
+  ctx.drawImage(image,-size/2,-size, size,size);
+  if(groundScene)ctx.translate(0,(anchorY-f.y)*H);
+  ctx.restore();f.drawX=x;f.drawY=y+bob-(state.scene==='reef'?0:size*.5);f.drawSize=size*.46;
   return;
  }
  if(state.scene==='reef'){drawFish(f,i);return}
@@ -231,9 +232,9 @@ function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)
 canvas.addEventListener('pointerdown',e=>{let p=pos(e);let hit=state.fish.findIndex(f=>Math.hypot(f.drawX-p.x,f.drawY-p.y)<f.drawSize*.85);if(hit>=0){state.selected=hit;care('love');return}drag={...p};canvas.setPointerCapture(e.pointerId);burst(p.x,p.y,8);floaters.push({x:p.x,y:p.y,v:1})});
 canvas.addEventListener('pointermove',e=>{if(drag)drag=pos(e)});
 canvas.addEventListener('pointerup',e=>{if(drag){let p=pos(e);foodDrops.push({x:p.x,y:p.y,v:1.5,color:state.food==='worm'?'#f2a0a1':state.food==='shrimp'?'#ff9b68':'#ffe3a1'});drag=null;care('feed')}});
-document.getElementById('hatchBtn').onclick=()=>{state.hatched=true;document.getElementById('hatchPanel').style.display='none';state.fish.forEach((f,i)=>{f.x=.2+i*.19;f.homeX=f.x;f.baseY=state.scene==='reef'?.42+(i%2)*.18:.90;f.y=f.baseY;f.hunger=85;f.love=95});burst(W*.5,H*.5,45,'bubble');hearts(W*.5,H*.48);updateUI();save();say('They hatched! Meet your four new reef friends.');notify('Pop! Your fish have hatched!')};
+document.getElementById('hatchBtn').onclick=()=>{state.hatched=true;document.getElementById('hatchPanel').style.display='none';state.fish.forEach((f,i)=>{f.x=.2+i*.19;f.homeX=f.x;f.baseY=state.scene==='reef'?.42+(i%2)*.18:(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95);f.y=f.baseY;f.hunger=85;f.love=95});burst(W*.5,H*.5,45,'bubble');hearts(W*.5,H*.48);updateUI();save();say('They hatched! Meet your four new reef friends.');notify('Pop! Your fish have hatched!')};
 document.getElementById('hatchPanel').style.display=state.hatched?'none':'block';
-document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{state.scene=b.dataset.scene;state.fish.forEach((f,i)=>{f.homeX=.2+i*.19;f.x=f.homeX;f.baseY=state.scene==='reef'?.42+(i%2)*.18:.90;f.y=f.baseY;f.dir=i%2?1:-1});document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('hatchPanel').style.display='none';state.hatched=true;updateUI();save();say('Welcome to the '+b.textContent.trim().split(' ')[1]+' habitat!');notify('Habitat changed!');});
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{state.scene=b.dataset.scene;state.fish.forEach((f,i)=>{f.homeX=.2+i*.19;f.x=f.homeX;f.baseY=state.scene==='reef'?.42+(i%2)*.18:(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95);f.y=f.baseY;f.dir=i%2?1:-1});document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('hatchPanel').style.display='none';state.hatched=true;updateUI();save();say('Welcome to the '+b.textContent.trim().split(' ')[1]+' habitat!');notify('Habitat changed!');});
 document.getElementById('feedBtn').onclick=()=>care('feed');document.getElementById('loveBtn').onclick=()=>care('love');document.getElementById('playBtn').onclick=()=>care('play');document.getElementById('cleanBtn').onclick=()=>care('clean');
 document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{state.food=b.dataset.food;document.querySelectorAll('[data-food]').forEach(x=>x.classList.toggle('selected',x===b));say('Selected '+state.food+'. Drag it into the water!')});
 document.querySelectorAll('[data-fish]').forEach(b=>b.onclick=()=>{state.selected=+b.dataset.fish;updateUI();say('You are visiting '+fish().name+'!')});
