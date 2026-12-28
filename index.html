@@ -145,7 +145,7 @@ function drawCreature(f,i){
  ctx.restore();f.drawX=x;f.drawY=y+bob;f.drawSize=sz*.8;
 }
 const habitatBackgroundAssets={
- reef:null,
+ reef:'https://res.cloudinary.com/dol86wsz1/image/upload/c_limit,w_1600,f_auto,q_auto:good/v1791713210/summer_edited/edited-765fe22c-9421-493f-aeef-9646bb3b4d43-underwater-ocean-background-1791713210215_1791713210215_bw5lkugb.png',
  woodland:'https://spritepilot.com/free-assets/backgrounds/forest/forest-4x.png',
  safari:'https://spritepilot.com/free-assets/backgrounds/desert/desert-4x.png',
  arctic:'https://spritepilot.com/free-assets/backgrounds/snow-mountains/snow-mountains-4x.png'
@@ -159,14 +159,14 @@ function background(){
   const scale=Math.max(W/asset.naturalWidth,H/asset.naturalHeight),dw=asset.naturalWidth*scale,dh=asset.naturalHeight*scale;
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(asset,(W-dw)/2,(H-dh)/2,dw,dh);
-  return;
- }
+  if(scene!=='reef')return;
+ } 
  const g=ctx.createLinearGradient(0,0,0,H);
  if(scene==='reef'){g.addColorStop(0,'#63d9e8');g.addColorStop(.42,'#159eb9');g.addColorStop(1,'#06466f')}
  else if(scene==='woodland'){g.addColorStop(0,'#d9f0b5');g.addColorStop(.48,'#83b96e');g.addColorStop(1,'#315d43')}
  else if(scene==='safari'){g.addColorStop(0,'#ffe4a2');g.addColorStop(.52,'#e8b96d');g.addColorStop(1,'#a96e43')}
  else {g.addColorStop(0,'#d9f5ff');g.addColorStop(.5,'#a5d9ef');g.addColorStop(1,'#eafaff')}
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(!(scene==='reef'&&asset&&asset.complete&&asset.naturalWidth)){ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
  if(scene==='reef'){
   // Sunbeams and distant reef silhouettes.
   ctx.save();ctx.globalAlpha=.12;ctx.fillStyle='#f4ffff';
