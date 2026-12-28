@@ -251,7 +251,7 @@ function drawFallbackCreature(species,x,y,i){
 function drawCreature(f,i){
  const species=f.species||(sceneSpecies[state.scene]||sceneSpecies.reef)[i]||'clownfish';
  const sprite=window.animalSprites&&window.animalSprites[species];
- const x=f.x*W,y=f.y*H,bob=Math.sin(frame*.035+i*1.8)*3;
+ const x=f.x*W,y=f.y*H;const land=state.scene!=='reef';const bob=land?Math.abs(Math.sin((f.stepPhase||0)*.22))*2.2:Math.sin(frame*.035+i*1.8)*3;
  if(!sprite){drawFallbackCreature(species,x,y+bob,i);f.drawX=x;f.drawY=y+bob;f.drawSize=Math.min(W,H)*.12;return;}
  const speed=state.settings&&state.settings.speed==='calm'?.65:state.settings&&state.settings.speed==='fast'?1.45:1;
  const image=sprite(Math.floor(frame/5*speed)+i*7);
@@ -327,15 +327,44 @@ state.fish.forEach((f,i)=>{if(!f.hatched)return;
  if(state.scene==='reef'){
   if(frame>(f.manualUntil||0)){f.x+=f.dir*(.00012+(i*.000015));if(f.x>.84){f.x=.84;f.dir=-1}if(f.x<.16){f.x=.16;f.dir=1}f.y=Math.max(.28,Math.min(.78,base+Math.sin(frame*.018+i*1.8)*.018));}
  }else{
-  // Woodland, safari and arctic animals mostly stay in their own spot.
-  // They only make a tiny idle shift occasionally, rather than constantly walking.
+  // Land animals take short, deliberate steps, pause, then choose another nearby spot.
   if(!Number.isFinite(f.homeX))f.homeX=f.x;
-  if(frame>(f.manualUntil||0)){const drift=Math.sin(frame*.004+i*2.1)*.004;f.x=f.homeX+drift;f.y=base+Math.sin(frame*.025+i*1.8)*.0015;}
+  if(!Number.isFinite(f.walkTargetX))f.walkTargetX=f.homeX;
+  const snack=foodDrops.find(p=>!p.claimed);
+  if(snack){
+   if(!snack.claimed){snack.claimed=true;snack.eater=i;f.walkTargetX=Math.max(.08,Math.min(.92,snack.x/W));}
+  }
+  if(frame>(f.manualUntil||0)){
+   if(Math.abs(f.x-f.walkTargetX)>.012){
+    const dir=f.walkTargetX>f.x?1:-1;f.dir=dir;
+    const step=.00048*(state.settings&&state.settings.speed==='fast'?1.35:state.settings&&state.settings.speed==='calm'?.7:1);
+    f.x+=dir*Math.min(step,Math.abs(f.walkTargetX-f.x));f.stepPhase=(f.stepPhase||0)+1;
+   }else{
+    f.x=f.walkTargetX;f.stepPhase=0;
+    if(frame>(f.nextWander||0)){f.walkTargetX=Math.max(.12,Math.min(.88,f.x+(Math.random()-.5)*.075));f.nextWander=frame+180+Math.random()*260;}
+   }
+   f.y=base;
+  }
  }
  drawCreature(f,i)
 });if(state.fish.some(f=>!f.hatched))drawEggs();
 if(ball){ball.x+=ball.vx;ball.y+=ball.vy;ball.vy+=.12;if(ball.y>H*.8){ball.y=H*.8;ball.vy*=-.65}if(ball.x>W||ball.x<0)ball.vx*=-1;rect(ball.x-7,ball.y-7,14,14,'#ffad55');rect(ball.x-3,ball.y-3,6,6,'#fff1c7')}
-foodDrops.forEach((p,i)=>{p.y+=p.v;rect(p.x,p.y,8,6,p.color);if(p.y>H*.85){foodDrops.splice(i,1);let nearest=fish();nearest.hunger=clamp(nearest.hunger+5);updateUI()}});
+foodDrops.forEach((p,i)=>{
+ if(!p.landed)p.y+=p.v;
+ if(p.y>=H*.84){p.y=H*.84;p.landed=true;p.v=0;}
+ rect(p.x-5,p.y-4,10,7,p.color);rect(p.x-2,p.y-6,4,2,'#fff1c7');
+ if(p.landed&&p.eater!==undefined){
+  const eater=state.fish[p.eater];
+  if(!eater||!eater.hatched){foodDrops.splice(i,1);return;}
+  if(Math.abs(eater.x*W-p.x)<Math.min(W,H)*.055){
+   eater.hunger=clamp(eater.hunger+24);eater.love=clamp(eater.love+3);eater.exp+=3;
+   cuteSound('eat');hearts(eater.x*W,eater.y*H);say(eater.name+' found the food and is eating!');updateUI();save();foodDrops.splice(i,1);
+  }
+ }else if(p.landed&&!p.claimed){
+  const nearest=state.fish.reduce((best,f,j)=>f.hatched&&(!best||Math.abs(f.x*W-p.x)<Math.abs(best.f.x*W-p.x))?{f,j}:best,null);
+  if(nearest){p.claimed=true;p.eater=nearest.j;nearest.f.walkTargetX=Math.max(.08,Math.min(.92,p.x/W));}
+ }
+});
 particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life--;ctx.globalAlpha=Math.max(0,p.life/55);if(p.type==='heart'){rect(p.x,p.y,5,5,'#ff8db7');rect(p.x+5,p.y,5,5,'#ff8db7');rect(p.x+2,p.y+5,6,4,'#ff8db7')}else{ctx.strokeStyle='#d5ffff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.stroke()}if(p.life<=0)particles.splice(i,1)});ctx.globalAlpha=1;
 if(drag){rect(drag.x-5,drag.y-4,10,8,'#ffe3a1');rect(drag.x-2,drag.y-7,4,3,'#fff')}
 requestAnimationFrame(draw)}
@@ -357,7 +386,7 @@ document.querySelectorAll('[data-move]').forEach(b=>{const go=e=>{e.preventDefau
 function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 canvas.addEventListener('pointerdown',e=>{let p=pos(e);if(state.fish.some(f=>!f.hatched)){const egg=state.fish.findIndex((f,i)=>{if(f.hatched)return false;const q=eggPosition(i);return Math.hypot(q.x-p.x,q.y-p.y)<Math.min(W,H)*.09});if(egg>=0){hatchPet(egg);return}}let hit=state.fish.findIndex(f=>f.hatched&&Math.hypot(f.drawX-p.x,f.drawY-p.y)<f.drawSize*.85);if(hit>=0){state.selected=hit;care('love');return}drag={...p};canvas.setPointerCapture(e.pointerId);burst(p.x,p.y,8);floaters.push({x:p.x,y:p.y,v:1})});
 canvas.addEventListener('pointermove',e=>{if(drag)drag=pos(e)});
-canvas.addEventListener('pointerup',e=>{if(drag){let p=pos(e);foodDrops.push({x:p.x,y:p.y,v:1.5,color:state.food==='worm'?'#f2a0a1':state.food==='shrimp'?'#ff9b68':'#ffe3a1'});drag=null;care('feed')}});
+canvas.addEventListener('pointerup',e=>{if(drag){let p=pos(e);foodDrops.push({x:p.x,y:p.y,v:1.5,color:state.food==='worm'?'#f2a0a1':state.food==='shrimp'?'#ff9b68':'#ffe3a1',landed:false,claimed:false});drag=null;say('Food dropped! Watch your animals walk over and eat it.')}});
 document.getElementById('eggHint').style.display=state.settings.hints?'block':'none';
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.getElementById('worldScreen').classList.remove('show');document.getElementById('worldScreen').setAttribute('aria-hidden','true');state.scene=b.dataset.scene;const defs=habitatDefaults[state.scene];state.fish.forEach((f,i)=>{f.species=defs[i%defs.length];f.homeX=.12+(i%7)*.12;f.x=f.homeX;f.baseY=state.scene==='reef'?.42+(i%2)*.18:(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95);f.y=f.baseY;f.dir=i%2?1:-1});document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('active',x===b));updateRoster();updateUI();save();say('Welcome to the '+b.textContent.trim().split(' ')[1]+' habitat!');notify('Habitat changed!');});
 
