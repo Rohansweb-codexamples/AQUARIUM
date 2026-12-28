@@ -77,7 +77,7 @@ const fish=()=>state.fish[state.selected];
 let audioCtx;function sfx(freq=620){if(!state.sound)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.035,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.11);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.12)}catch{}}
 function notify(t){sfx(720);document.getElementById('toast').textContent=t;document.getElementById('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),1700)}
 function say(t){document.getElementById('message').textContent=t}
-function updateUI(){let f=fish();document.getElementById('fishName').textContent=f.name;document.getElementById('fishSpecies').textContent=(state.scene==='reef'?['Clownfish','Goldfish','Blue tang','Pufferfish']:state.scene==='woodland'?['Barn owl','Snowy owl','Tawny owl','Little owl']:state.scene==='safari'?['Lion','Fox','Giraffe','Elephant']:['Penguin','Arctic fox','Seal','Snowy hare'])[state.selected]+' · Level '+f.level;[['hunger',f.hunger],['love',f.love],['clean',f.clean]].forEach(([k,v])=>{document.getElementById(k+'Bar').style.width=v+'%';document.getElementById(k+'Num').textContent=Math.round(v)});document.querySelectorAll('.pet-chip').forEach((b,i)=>b.classList.toggle('active',i===state.selected))}
+function updateUI(){let f=fish();document.getElementById('fishName').textContent=f.name;document.getElementById('fishSpecies').textContent=({reef:['Clownfish','Pufferfish','Goldfish','Shark'],woodland:['Barn owl','Fox','Hedgehog','Otter'],safari:['Lion','Giraffe','Elephant','Zebra'],arctic:['Penguin','Seal','Whale','Bear']}[state.scene]||['Clownfish','Pufferfish','Goldfish','Shark'])[state.selected]+' · Level '+f.level;[['hunger',f.hunger],['love',f.love],['clean',f.clean]].forEach(([k,v])=>{document.getElementById(k+'Bar').style.width=v+'%';document.getElementById(k+'Num').textContent=Math.round(v)});document.querySelectorAll('.pet-chip').forEach((b,i)=>b.classList.toggle('active',i===state.selected))}
 function care(kind){let f=fish();if(kind==='feed'){f.hunger=clamp(f.hunger+24);f.love=clamp(f.love+3);f.exp+=5;say(f.name+' munches happily. Yum!');notify('Snack time! +5 friendship')}if(kind==='love'){f.love=clamp(f.love+19);f.exp+=4;say(f.name+' wiggles with happiness.');hearts(f.x*W,f.y*H);notify(f.name+' feels loved!')}if(kind==='play'){f.love=clamp(f.love+12);f.hunger=clamp(f.hunger-3);f.exp+=7;ball={x:W*.5,y:H*.35,vx:2,vy:-3};say(f.name+' is chasing the ball!');notify('Play time! +7 friendship')}if(kind==='clean'){f.clean=clamp(f.clean+30);state.fish.forEach(x=>x.clean=clamp(x.clean+12));say('Fresh, sparkling water for everyone!');notify('Tank cleaned!')}if(f.exp>=25){f.level++;f.exp=0;notify(f.name+' grew to level '+f.level+'!')}updateUI();save()}
 function hearts(x,y){for(let i=0;i<7;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,life:55,type:'heart'})}
 function burst(x,y,n=10,type='bubble'){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*2,vy:-Math.random()*2-.3,life:40+Math.random()*35,type})}
@@ -115,18 +115,32 @@ function drawOwl(f,i){
  ctx.fillStyle='#e2b77d';ctx.beginPath();ctx.ellipse(-sz*.13,sz*.48,sz*.09,sz*.05,0,0,Math.PI*2);ctx.ellipse(sz*.13,sz*.48,sz*.09,sz*.05,0,0,Math.PI*2);ctx.fill();
  ctx.restore();f.drawX=x;f.drawY=y+bob;f.drawSize=sz*.8;
 }
+const sceneSpecies={
+ reef:['clownfish','pufferfish','goldfish','shark'],
+ woodland:['owl','fox','hedgehog','otter'],
+ safari:['lion','giraffe','elephant','zebra'],
+ arctic:['penguin','seal','whale','bear']
+};
 function drawCreature(f,i){
- if(state.scene==='reef'){drawFish(f,i);return}if(state.scene==='woodland'){drawOwl(f,i);return}
- const x=f.x*W,y=f.y*H,sz=Math.min(W,H)*.19,bob=Math.sin(frame*.04+i)*5;
+ const species=(sceneSpecies[state.scene]||sceneSpecies.reef)[i]||'clownfish';
+ const sprite=window.animalSprites&&window.animalSprites[species];
+ const x=f.x*W,y=f.y*H,bob=Math.sin(frame*.035+i*1.8)*4;
+ if(sprite){
+  const image=sprite(Math.floor(frame/5)+i*7);
+  const size=Math.min(W,H)*.34;
+  ctx.save();ctx.translate(x,y+bob);ctx.imageSmoothingEnabled=false;
+  if(f.dir<0)ctx.scale(-1,1);
+  ctx.drawImage(image,-size/2,-size/2,size,size);
+  ctx.restore();f.drawX=x;f.drawY=y+bob;f.drawSize=size*.48;
+  return;
+ }
+ if(state.scene==='reef'){drawFish(f,i);return}
+ if(state.scene==='woodland'){drawOwl(f,i);return}
+ const sz=Math.min(W,H)*.19;
  ctx.save();ctx.translate(x,y+bob);ctx.fillStyle='#173b50';ctx.globalAlpha=.18;ctx.beginPath();ctx.ellipse(0,sz*.58,sz*.62,sz*.12,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  const col=state.scene==='safari'?['#d6a84b','#d18a45','#e5bd68','#aa773f'][i]:['#e7f0f4','#b9d9e8','#f4f4ef','#6a9eb7'][i];
- ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,sz*.48,sz*.52,0,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.arc(sz*.35,-sz*.32,sz*.3,0,Math.PI*2);ctx.fill();
- if(state.scene==='safari'&&i===2){ctx.fillStyle='#d6a84b';for(let k=0;k<4;k++)ctx.beginPath(),ctx.arc(-sz*.2+k*sz*.12,-sz*.4,sz*.035,0,Math.PI*2),ctx.fill()}
- if(state.scene==='arctic'){ctx.fillStyle='#253f55';ctx.beginPath();ctx.ellipse(sz*.12,sz*.16,sz*.28,sz*.38,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(sz*.14,sz*.2,sz*.2,sz*.3,0,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,sz*.48,sz*.52,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(sz*.35,-sz*.32,sz*.3,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sz*.43,-sz*.37,sz*.075,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172d3a';ctx.beginPath();ctx.arc(sz*.45,-sz*.37,sz*.035,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#e99b55';ctx.beginPath();ctx.arc(sz*.62,-sz*.23,sz*.045,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=col;for(let k=0;k<4;k++){ctx.beginPath();ctx.roundRect(-sz*.32+k*sz*.2,sz*.35,sz*.1,sz*.23,5);ctx.fill()}
  ctx.restore();f.drawX=x;f.drawY=y+bob;f.drawSize=sz*.8;
 }
 function background(){
@@ -173,6 +187,7 @@ document.getElementById('soundBtn').onclick=e=>{state.sound=!state.sound;e.curre
 const modal=document.getElementById('helpModal');document.getElementById('helpBtn').onclick=()=>modal.classList.add('show');document.getElementById('closeHelp').onclick=()=>modal.classList.remove('show');
 let elapsed=Math.max(0,Math.min(8,(Date.now()-(state.last||Date.now()))/3600000));state.fish.forEach(f=>{f.hunger=clamp(f.hunger-elapsed*2);f.love=clamp(f.love-elapsed*1.2);f.clean=clamp(f.clean-elapsed*.8)});
 setInterval(()=>{state.fish.forEach(f=>{f.hunger=clamp(f.hunger-.35);f.love=clamp(f.love-.2);f.clean=clamp(f.clean-.12)});updateUI();save()},60000);
+window.loadAnimalSprites().then(count=>{say(count+' animated animals are ready!');}).catch(err=>{console.error(err);say('Animal artwork could not load. Please check your connection.');});
 updateUI();save();
 })();
 </script>
