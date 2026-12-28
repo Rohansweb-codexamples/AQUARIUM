@@ -144,8 +144,23 @@ function drawCreature(f,i){
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sz*.43,-sz*.37,sz*.075,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172d3a';ctx.beginPath();ctx.arc(sz*.45,-sz*.37,sz*.035,0,Math.PI*2);ctx.fill();
  ctx.restore();f.drawX=x;f.drawY=y+bob;f.drawSize=sz*.8;
 }
+const habitatBackgroundAssets={
+ reef:'https://spritepilot.com/free-assets/backgrounds/beach/beach-4x.png',
+ woodland:'https://spritepilot.com/free-assets/backgrounds/forest/forest-4x.png',
+ safari:'https://spritepilot.com/free-assets/backgrounds/desert/desert-4x.png',
+ arctic:'https://spritepilot.com/free-assets/backgrounds/snow-mountains/snow-mountains-4x.png'
+};
+const habitatBackgroundImages={};
+Object.entries(habitatBackgroundAssets).forEach(([name,url])=>{const img=new Image();img.src=url;habitatBackgroundImages[name]=img;});
 function background(){
  const scene=state.scene;
+ const asset=habitatBackgroundImages[scene];
+ if(asset&&asset.complete&&asset.naturalWidth){
+  const scale=Math.max(W/asset.naturalWidth,H/asset.naturalHeight),dw=asset.naturalWidth*scale,dh=asset.naturalHeight*scale;
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(asset,(W-dw)/2,(H-dh)/2,dw,dh);
+  return;
+ }
  const g=ctx.createLinearGradient(0,0,0,H);
  if(scene==='reef'){g.addColorStop(0,'#63d9e8');g.addColorStop(.42,'#159eb9');g.addColorStop(1,'#06466f')}
  else if(scene==='woodland'){g.addColorStop(0,'#d9f0b5');g.addColorStop(.48,'#83b96e');g.addColorStop(1,'#315d43')}
