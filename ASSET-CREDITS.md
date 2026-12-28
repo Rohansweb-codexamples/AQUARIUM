@@ -7,3 +7,11 @@ The animated 16-bit wildlife sprites in `assets/pixel-grove/` are copied from [P
 - Local loader: `assets/pixel-grove-loader.js`
 
 The game loads the selected animal sprite batches locally from this repository. No third-party CDN is required for the artwork.
+
+## Habitat background artwork
+
+The reef/beach, woodland/forest, safari/desert and arctic/snow-mountains backgrounds are from the [SpritePilot Free Pixel Art Backgrounds pack](https://spritepilot.com/free-game-assets/backgrounds).
+
+- License: CC0 1.0 Universal.
+- The game currently loads the 4x PNG scene artwork from SpritePilot's public asset URLs.
+- Background pack details and license: https://spritepilot.com/free-game-assets/backgrounds
