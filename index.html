@@ -317,11 +317,21 @@ const sceneSpecies={
  safari:['lion','giraffe','elephant','zebra'],
  arctic:['penguin','seal','dolphin','bear']
 };
+function drawFallbackCreature(species,x,y,i){
+ const palette={clownfish:['#ff8b3d','#fff1d1'],pufferfish:['#f3c84e','#fff0ad'],goldfish:['#ffad45','#fff0c8'],whale:['#477da9','#b8e5ef'],dolphin:['#7abbd5','#e5f8ff'],shark:['#718da5','#dce9ef'],turtle:['#55ad77','#b9e5a0'],manta:['#354e79','#a8d4e8'],octopus:['#bd72c9','#f4c5ed'],jellyfish:['#8fd9ed','#e7fbff'],crab:['#e96b58','#ffd0a8']};
+ const c=palette[species]||['#65b8cf','#e7f7f7'];const sc=Math.min(W,H)*.13;
+ ctx.save();ctx.translate(x,y);ctx.scale(sc/100,sc/100);ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle=c[0];ctx.strokeStyle='#123f59';ctx.lineWidth=5;
+ if(species==='whale'||species==='dolphin'||species==='shark'){ctx.beginPath();ctx.ellipse(0,0,42,25,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-35,0);ctx.lineTo(-55,-18);ctx.lineTo(-52,17);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=c[1];ctx.beginPath();ctx.ellipse(5,12,27,9,0,0,Math.PI);ctx.fill()}
+ else if(species==='turtle'||species==='manta'){ctx.beginPath();ctx.ellipse(0,0,32,25,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(-48,-24);ctx.lineTo(-34,10);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(48,-22);ctx.lineTo(38,13);ctx.closePath();ctx.fill();ctx.stroke()}
+ else{ctx.beginPath();ctx.ellipse(0,0,34,25,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-55,-22);ctx.lineTo(-55,22);ctx.closePath();ctx.fill();ctx.stroke();if(species==='pufferfish'){for(let a=0;a<Math.PI*2;a+=Math.PI/4){ctx.beginPath();ctx.moveTo(Math.cos(a)*30,Math.sin(a)*22);ctx.lineTo(Math.cos(a)*43,Math.sin(a)*33);ctx.stroke()}}}
+ ctx.fillStyle=c[1];ctx.fillRect(8,-10,5,5);ctx.fillStyle='#123f59';ctx.fillRect(10,-9,2,2);ctx.restore();
+}
 function drawCreature(f,i){
  const species=f.species||(sceneSpecies[state.scene]||sceneSpecies.reef)[i]||'clownfish';
  const sprite=window.animalSprites&&window.animalSprites[species];
- if(!sprite)return;
  const x=f.x*W,y=f.y*H,bob=Math.sin(frame*.035+i*1.8)*3;
+ if(!sprite){drawFallbackCreature(species,x,y+bob,i);f.drawX=x;f.drawY=y+bob;f.drawSize=Math.min(W,H)*.12;return;}
  const speed=state.settings&&state.settings.speed==='calm'?.65:state.settings&&state.settings.speed==='fast'?1.45:1;
  const image=sprite(Math.floor(frame/5*speed)+i*7);
  const size=Math.min(W,H)*(state.scene==='reef'?.245:.255);
@@ -500,7 +510,7 @@ document.getElementById('worldsBtn').onclick=()=>{worldScreen.classList.add('sho
 document.getElementById('closeWorlds').onclick=()=>{worldScreen.classList.remove('show');worldScreen.setAttribute('aria-hidden','true')};
 document.getElementById('careBtn').onclick=()=>{careScreen.classList.add('show')};
 document.getElementById('closeCare').onclick=()=>{careScreen.classList.remove('show')};
-const modal=document.getElementById('helpModal');document.getElementById('helpBtn').onclick=()=>modal.classList.add('show');document.getElementById('closeHelp').onclick=()=>modal.classList.remove('show');
+const modal=document.getElementById('helpModal');const helpBtn=document.getElementById('helpBtn');if(helpBtn)helpBtn.onclick=()=>modal.classList.add('show');const closeHelp=document.getElementById('closeHelp');if(closeHelp)closeHelp.onclick=()=>modal.classList.remove('show');
 const settingsModal=document.getElementById('settingsModal'),soundSetting=document.getElementById('settingSound'),speedSetting=document.getElementById('settingSpeed'),hintSetting=document.getElementById('settingHints');soundSetting.checked=!!state.sound;speedSetting.value=state.settings.speed||'normal';hintSetting.checked=state.settings.hints!==false;document.getElementById('settingsBtn').onclick=()=>settingsModal.classList.add('show');document.getElementById('closeSettings').onclick=()=>{settingsModal.classList.remove('show');save()};soundSetting.onchange=()=>{state.sound=soundSetting.checked;save();notify(state.sound?'Sound effects on':'Sound effects off')};speedSetting.onchange=()=>{state.settings.speed=speedSetting.value;save();notify('Animation speed updated')};hintSetting.onchange=()=>{state.settings.hints=hintSetting.checked;document.getElementById('eggHint').style.display=hintSetting.checked?'block':'none';save()};document.getElementById('resetWorldBtn').onclick=()=>{if(!confirm('Start a completely new world? Your pets and progress will be reset.'))return;localStorage.removeItem('pixelAquariumSaveV2');location.reload()};
 let elapsed=Math.max(0,Math.min(8,(Date.now()-(state.last||Date.now()))/3600000));state.fish.forEach(f=>{f.hunger=clamp(f.hunger-elapsed*2);f.love=clamp(f.love-elapsed*1.2);f.clean=clamp(f.clean-elapsed*.8)});
 setInterval(()=>{state.fish.forEach(f=>{f.hunger=clamp(f.hunger-.35);f.love=clamp(f.love-.2);f.clean=clamp(f.clean-.12)});updateUI();save()},60000);
