@@ -49,6 +49,52 @@ body{background:radial-gradient(ellipse at 15% 0%,#ffd18b 0,#ff9b52 38%,#d75c58 
 .pet-roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:128px;overflow:auto}.pet-roster button{border:1px solid #dce8ed;background:#f4f9fb;border-radius:12px;padding:7px 9px;font-size:11px;font-weight:900;cursor:pointer}.pet-roster button.active{background:#e1f8ed;border-color:#61cba0}
 @media(max-width:620px){.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.welcome-card{border-radius:22px}}
 
+
+/* Pixel Aquarium 2.0 — full visual refresh */
+:root{--ink:#12324a;--muted:#64849a;--orange:#ff9b55;--blue:#087eae;--glass:rgba(247,253,255,.94)}
+html,body{min-height:100%;background:#082b43}
+body{padding:clamp(10px,2vw,24px);background:radial-gradient(ellipse at 14% 0%,#ffb56d 0,#ed865b 18%,#0b4963 56%,#06263f 100%);background-attachment:fixed}
+.app{max-width:1440px}
+.top{margin-bottom:18px;padding:12px 16px;border:1px solid #ffffff55;border-radius:22px;background:#072f49a8;backdrop-filter:blur(18px);box-shadow:0 12px 35px #001b2d38}
+.logo{border-radius:16px;background:linear-gradient(145deg,#fff,#d9f8ff);box-shadow:0 5px 0 #e58c54}
+.brand p{color:#c8f4ff}
+.top-btn{border:1px solid #ffffff9c;background:#f5fcff;color:#17445e;box-shadow:0 4px 0 #001e3438}
+.layout{grid-template-columns:minmax(0,1fr) minmax(290px,330px);gap:18px}
+.scene-bar{gap:9px;margin-bottom:12px}
+.scene-btn{min-height:54px;border:1px solid #ffffff9c;border-radius:16px;background:#f4fcffeF;box-shadow:0 5px 0 #002e4933}
+.scene-btn.active{background:#073e5a;color:white;border-color:#9ceaff;box-shadow:0 5px 0 #001f35}
+.tank-wrap{padding:10px;border:1px solid #d9fbff;background:linear-gradient(145deg,#eaffffb8,#b6f0ff60);border-radius:27px;box-shadow:0 22px 55px #001b2e55}
+.tank{height:min(72vh,720px);min-height:470px;border:5px solid #dffaff;border-radius:21px;box-shadow:inset 0 0 0 2px #7de5f4,0 7px 0 #62b4c7;background:#087ca6}
+.tank-label{top:17px;left:18px;padding:8px 12px;border:1px solid #ffffff65;border-radius:20px;background:#053a58a8;letter-spacing:1.5px}
+.egg-hint{top:17px;left:auto;right:16px;transform:none;background:#073653d9;border:1px solid #ffffff75}
+.tank-hint{bottom:14px;background:#052e4de0;border:1px solid #ffffff6b;padding:9px 15px}
+.panel{padding:17px;border-radius:21px;background:linear-gradient(145deg,#fffffffa,#eaf8fcf2);border:1px solid #ffffff;box-shadow:0 12px 30px #001b2e2c}
+.panel h2{color:#17435d;font-size:14px}
+.fish-name{font-size:23px;color:#0a4561}
+.fish-sub{color:#64849a}
+.action{border:1px solid #d8edf3;min-height:65px;border-radius:16px;background:#f2fbff;box-shadow:0 4px 0 #164d6320}
+.action.feed{background:#fff0df;border-color:#ffe0bb}.action.love{background:#fff0f5;border-color:#ffd7e5}.action.play{background:#e8f7ff;border-color:#cdeeff}.action.clean{background:#e7fbf5;border-color:#c7f0e5}
+.food{border:1px solid #dcecf2;background:#f6fbfd;border-radius:14px;min-height:62px}
+.food.selected{outline:3px solid #ff9b55;background:#fff6e9}
+.pet-chip{border:1px solid #d9e9ee;background:#f5fafc;padding:9px 11px}
+.pet-chip.active{background:#dcf8f2;outline:2px solid #55c5ad}
+.pet-roster{max-height:150px}
+.pet-roster button{border:1px solid #d8e9ef;background:#f6fbfd;padding:8px 10px}
+.message{background:#eaf8fc;color:#28556d;border:1px solid #d6eef5}
+.footer{color:#e4faff}
+.welcome{background:radial-gradient(ellipse at 15% 0%,#ffb76f 0,#e9835b 22%,#0c536e 62%,#06283f 100%);backdrop-filter:blur(8px)}
+.welcome-card{max-width:980px;border:1px solid #ffffff;background:linear-gradient(145deg,#f9feff,#e8f8fc);box-shadow:0 28px 90px #001b32a6}
+.welcome-head .eyebrow{color:#df7b40}
+.welcome-head h1{color:#103d57}
+.pick-card{min-height:90px;border:1px solid #d6e9ef;background:linear-gradient(145deg,#fff,#f1faff);box-shadow:0 4px 0 #1d526317;transition:transform .15s,border-color .15s}
+.pick-card:hover{transform:translateY(-2px)}
+.pick-card.active{border-color:#ff9d58;background:#fff2e4;box-shadow:0 0 0 3px #ff9d5826}
+.start-btn{background:linear-gradient(135deg,#ffb66a,#ff8b55);box-shadow:0 5px 0 #d76d42}
+.modal{border:1px solid #dceef4;box-shadow:0 25px 80px #001a2e99}
+.setting-row{color:#244a61}
+.setting-row select{color:#244a61}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.tank{height:58vh;min-height:400px}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .panel:first-child,.side .panel:last-child{grid-column:1/-1}}
+@media(max-width:560px){.top{align-items:flex-start}.brand p{letter-spacing:1px}.layout{gap:12px}.tank{height:54vh;min-height:350px}.side{grid-template-columns:1fr}.side .panel:first-child,.side .panel:last-child{grid-column:auto}.egg-hint{top:auto;bottom:52px;left:50%;right:auto;transform:translateX(-50%);font-size:10px}.pick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-card{max-height:96vh}.top-actions{flex-direction:column}.top-btn{padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -77,12 +123,12 @@ const canvas=document.getElementById('ocean'),ctx=canvas.getContext('2d'),tank=d
 const names=['Bubbles','Sunny','Pixel','Minty'];const animalCatalog=[['clownfish','Clownfish','Ocean'],['pufferfish','Pufferfish','Ocean'],['goldfish','Goldfish','Ocean'],['whale','Whale','Ocean'],['dolphin','Dolphin','Ocean'],['shark','Shark','Ocean'],['octopus','Octopus','Ocean'],['jellyfish','Jellyfish','Ocean'],['turtle','Sea turtle','Ocean'],['manta','Manta ray','Ocean'],['squid','Squid','Ocean'],['crab','Crab','Ocean'],['seal','Seal','Ocean'],['otter','Otter','Woodland'],['owl','Owl','Woodland'],['fox','Fox','Woodland'],['hedgehog','Hedgehog','Woodland'],['deer','Deer','Woodland'],['wolf','Wolf','Woodland'],['bear','Bear','Woodland'],['lion','Lion','Safari'],['tiger','Tiger','Safari'],['elephant','Elephant','Safari'],['giraffe','Giraffe','Safari'],['zebra','Zebra','Safari'],['flamingo','Flamingo','Safari'],['penguin','Penguin','Arctic'],['carp','Koi carp','Ocean'],['tuna','Tuna','Ocean'],['kraken','Kraken','Ocean']];
 const colors=[['#ff9a48','#fff0c4'],['#ffc84c','#fff4b2'],['#35b9e8','#e6faff'],['#63d5ae','#e4ffe8']];
 const defaults=()=>({fish:names.map((name,i)=>({name,hunger:78-i*3,love:82-i*2,clean:96,x:.2+i*.19,y:.42+(i%2)*.22,dir:i%2?1:-1,level:1,exp:0,species:['clownfish','pufferfish','goldfish','whale'][i]})),coins:0,selected:0,last:Date.now(),food:'flake',sound:false,hatched:false,scene:'reef',started:false});
-let state;try{state=JSON.parse(localStorage.getItem('pixelAquariumSave'))||defaults()}catch{state=defaults()}
+let state;try{state=JSON.parse(localStorage.getItem('pixelAquariumSaveV2'))||defaults()}catch{state=defaults()}
 if(!state.fish||state.fish.length!==4)state=defaults();
 if(typeof state.hatched!=='boolean')state.hatched=false;if(typeof state.started!=='boolean')state.started=state.hatched;state.fish.forEach((f,i)=>{if(!f.species)f.species=['clownfish','pufferfish','goldfish','whale'][i];if(typeof f.hatched!=='boolean')f.hatched=state.hatched});if(!state.settings)state.settings={speed:'normal',hints:true};
 state.fish.forEach((f,i)=>{if(!Number.isFinite(f.x)||f.x<0||f.x>1)f.x=.2+i*.19;if(!Number.isFinite(f.homeX)||f.homeX<.1||f.homeX>.9)f.homeX=f.x;if(state.scene!=='reef')f.baseY=state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95;else if(!Number.isFinite(f.baseY)||f.baseY<.25||f.baseY>.8)f.baseY=.42+(i%2)*.18;if(!Number.isFinite(f.y)||f.y<0||f.y>1)f.y=state.scene==='reef'?.42+(i%2)*.22:(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95);if(!Number.isFinite(f.dir)||f.dir===0)f.dir=i%2?1:-1;});
 let W=800,H=520,scale=1,particles=[],floaters=[],foodDrops=[],ball=null,drag=null,toastTimer,frame=0;
-const save=()=>{state.last=Date.now();localStorage.setItem('pixelAquariumSave',JSON.stringify(state))};
+const save=()=>{state.last=Date.now();localStorage.setItem('pixelAquariumSaveV2',JSON.stringify(state))};
 const clamp=n=>Math.max(0,Math.min(100,n));
 function resize(){const r=tank.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(window.devicePixelRatio||1,2);W=Math.max(1,Math.round(r.width*d));H=Math.max(1,Math.round(r.height*d));canvas.width=W;canvas.height=H;canvas.style.width='100%';canvas.style.height='100%';ctx.imageSmoothingEnabled=false}
 window.addEventListener('resize',resize);
@@ -251,7 +297,7 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{state.scene=
 document.getElementById('feedBtn').onclick=()=>care('feed');document.getElementById('loveBtn').onclick=()=>care('love');document.getElementById('playBtn').onclick=()=>care('play');document.getElementById('cleanBtn').onclick=()=>care('clean');
 document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{state.food=b.dataset.food;document.querySelectorAll('[data-food]').forEach(x=>x.classList.toggle('selected',x===b));say('Selected '+state.food+'. Drag it into the water!')});
 document.querySelectorAll('[data-fish]').forEach(b=>b.onclick=()=>{state.selected=+b.dataset.fish;updateUI();say('You are visiting '+fish().name+'!')});
-document.getElementById('soundBtn').onclick=e=>{state.sound=!state.sound;e.currentTarget.textContent=state.sound?'♫ Sound on':'♫ Sound';notify(state.sound?'Sound effects enabled':'Sound off')};
+// Sound is controlled from the Settings panel; no removed button is referenced.
 
 const welcome=document.getElementById('welcome');
 let pickedScene=state.scene||'reef',pickedAnimal='clownfish';
@@ -267,7 +313,7 @@ function updateRoster(){roster.innerHTML='';const group={reef:'Ocean',woodland:'
 updateRoster();
 
 const modal=document.getElementById('helpModal');document.getElementById('helpBtn').onclick=()=>modal.classList.add('show');document.getElementById('closeHelp').onclick=()=>modal.classList.remove('show');
-const settingsModal=document.getElementById('settingsModal'),soundSetting=document.getElementById('settingSound'),speedSetting=document.getElementById('settingSpeed'),hintSetting=document.getElementById('settingHints');soundSetting.checked=!!state.sound;speedSetting.value=state.settings.speed||'normal';hintSetting.checked=state.settings.hints!==false;document.getElementById('settingsBtn').onclick=()=>settingsModal.classList.add('show');document.getElementById('closeSettings').onclick=()=>{settingsModal.classList.remove('show');save()};soundSetting.onchange=()=>{state.sound=soundSetting.checked;save();notify(state.sound?'Sound effects on':'Sound effects off')};speedSetting.onchange=()=>{state.settings.speed=speedSetting.value;save();notify('Animation speed updated')};hintSetting.onchange=()=>{state.settings.hints=hintSetting.checked;document.getElementById('eggHint').style.display=hintSetting.checked?'block':'none';save()};document.getElementById('resetWorldBtn').onclick=()=>{if(!confirm('Start a completely new world? Your pets and progress will be reset.'))return;localStorage.removeItem('pixelAquariumSave');location.reload()};
+const settingsModal=document.getElementById('settingsModal'),soundSetting=document.getElementById('settingSound'),speedSetting=document.getElementById('settingSpeed'),hintSetting=document.getElementById('settingHints');soundSetting.checked=!!state.sound;speedSetting.value=state.settings.speed||'normal';hintSetting.checked=state.settings.hints!==false;document.getElementById('settingsBtn').onclick=()=>settingsModal.classList.add('show');document.getElementById('closeSettings').onclick=()=>{settingsModal.classList.remove('show');save()};soundSetting.onchange=()=>{state.sound=soundSetting.checked;save();notify(state.sound?'Sound effects on':'Sound effects off')};speedSetting.onchange=()=>{state.settings.speed=speedSetting.value;save();notify('Animation speed updated')};hintSetting.onchange=()=>{state.settings.hints=hintSetting.checked;document.getElementById('eggHint').style.display=hintSetting.checked?'block':'none';save()};document.getElementById('resetWorldBtn').onclick=()=>{if(!confirm('Start a completely new world? Your pets and progress will be reset.'))return;localStorage.removeItem('pixelAquariumSaveV2');location.reload()};
 let elapsed=Math.max(0,Math.min(8,(Date.now()-(state.last||Date.now()))/3600000));state.fish.forEach(f=>{f.hunger=clamp(f.hunger-elapsed*2);f.love=clamp(f.love-elapsed*1.2);f.clean=clamp(f.clean-elapsed*.8)});
 setInterval(()=>{state.fish.forEach(f=>{f.hunger=clamp(f.hunger-.35);f.love=clamp(f.love-.2);f.clean=clamp(f.clean-.12)});updateUI();save()},60000);
 window.loadAnimalSprites().then(count=>{say(count+' animated animals are ready!');}).catch(err=>{console.error(err);say('Animal artwork could not load. Please check your connection.');});
