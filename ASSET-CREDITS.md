@@ -10,8 +10,11 @@ The game loads the selected animal sprite batches locally from this repository. 
 
 ## Habitat background artwork
 
-The woodland/forest, safari/desert and arctic/snow-mountains backgrounds use artwork from the [SpritePilot Free Pixel Art Backgrounds pack](https://spritepilot.com/free-game-assets/backgrounds). The reef uses the game's underwater scene artwork so fish remain visibly underwater rather than appearing over a beach scene.
+The woodland/forest, safari/desert and arctic/snow-mountains backgrounds use artwork from the [SpritePilot Free Pixel Art Backgrounds pack](https://spritepilot.com/free-game-assets/backgrounds). The reef uses the [Underwater Ocean Background](https://www.summerengine.com/zh/asset-store/underwater-ocean-background-4e17e9cd) by pao saelee, hosted on Summer Engine.
 
 - License: CC0 1.0 Universal.
 - The game currently loads the 4x PNG scene artwork from SpritePilot's public asset URLs.
 - Background pack details and license: https://spritepilot.com/free-game-assets/backgrounds
+
+
+The underwater reef background is a free PNG game-art asset from Summer Engine. The listing identifies it as free to use; the image is loaded from its public Cloudinary asset URL. Source: https://www.summerengine.com/zh/asset-store/underwater-ocean-background-4e17e9cd
