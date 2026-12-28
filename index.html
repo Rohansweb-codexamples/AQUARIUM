@@ -336,7 +336,10 @@ document.querySelectorAll('[data-pick-scene]').forEach(b=>b.onclick=()=>{pickedS
 document.getElementById('startAdventure').onclick=()=>{state.scene=pickedScene;state.hatched=false;state.fish.forEach((f,i)=>{f.species=i===0?pickedAnimal:habitatDefaults[pickedScene][i];f.hatched=false;f.homeX=.2+i*.19;f.x=f.homeX;f.baseY=state.scene==='reef'?.42+(i%2)*.18:(state.scene==='woodland'&&i===0?.82:state.scene==='arctic'?.94:.95);f.y=f.baseY});state.started=true;welcome.classList.remove('show');document.getElementById('eggHint').textContent='Tap a rainbow egg to hatch your new friend!';document.getElementById('eggHint').style.display=state.settings.hints?'block':'none';updateRoster();updateUI();save();say('Your adventure begins! Tap a rainbow egg to hatch your first friend.');notify('Your eggs are ready!')};
 drawWelcomeAnimals();
 const habitatMascots={reef:'pufferfish',woodland:'owl',safari:'lion',arctic:'penguin'};
-document.querySelectorAll('[data-pick-scene]').forEach(b=>{const icon=b.querySelector('.animal-icon');if(icon){icon.textContent='';addCharacterPreview(icon,habitatMascots[b.dataset.pickScene]);}});
+function drawHabitatMascots(){
+ document.querySelectorAll('[data-pick-scene]').forEach(b=>{const icon=b.querySelector('.animal-icon');if(icon){icon.innerHTML='';addCharacterPreview(icon,habitatMascots[b.dataset.pickScene]);}});
+}
+drawHabitatMascots();
 if(state.started)welcome.classList.remove('show');else welcome.classList.add('show');document.getElementById('eggHint').style.display=state.settings.hints?'block':'none';
 const roster=document.getElementById('petRoster');
 function updateRoster(){
@@ -354,7 +357,7 @@ const modal=document.getElementById('helpModal');document.getElementById('helpBt
 const settingsModal=document.getElementById('settingsModal'),soundSetting=document.getElementById('settingSound'),speedSetting=document.getElementById('settingSpeed'),hintSetting=document.getElementById('settingHints');soundSetting.checked=!!state.sound;speedSetting.value=state.settings.speed||'normal';hintSetting.checked=state.settings.hints!==false;document.getElementById('settingsBtn').onclick=()=>settingsModal.classList.add('show');document.getElementById('closeSettings').onclick=()=>{settingsModal.classList.remove('show');save()};soundSetting.onchange=()=>{state.sound=soundSetting.checked;save();notify(state.sound?'Sound effects on':'Sound effects off')};speedSetting.onchange=()=>{state.settings.speed=speedSetting.value;save();notify('Animation speed updated')};hintSetting.onchange=()=>{state.settings.hints=hintSetting.checked;document.getElementById('eggHint').style.display=hintSetting.checked?'block':'none';save()};document.getElementById('resetWorldBtn').onclick=()=>{if(!confirm('Start a completely new world? Your pets and progress will be reset.'))return;localStorage.removeItem('pixelAquariumSaveV2');location.reload()};
 let elapsed=Math.max(0,Math.min(8,(Date.now()-(state.last||Date.now()))/3600000));state.fish.forEach(f=>{f.hunger=clamp(f.hunger-elapsed*2);f.love=clamp(f.love-elapsed*1.2);f.clean=clamp(f.clean-elapsed*.8)});
 setInterval(()=>{state.fish.forEach(f=>{f.hunger=clamp(f.hunger-.35);f.love=clamp(f.love-.2);f.clean=clamp(f.clean-.12)});updateUI();save()},60000);
-window.loadAnimalSprites().then(count=>{drawWelcomeAnimals();updateRoster();say(count+' animated characters loaded.');}).catch(err=>{console.error(err);say('Animal artwork could not load. Please check your connection.');});
+window.loadAnimalSprites().then(count=>{drawWelcomeAnimals();updateRoster();drawHabitatMascots();say(count+' animated characters loaded.');}).catch(err=>{console.error(err);say('Animal artwork could not load. Please check your connection.');});
 updateUI();save();
 })();
 </script>
