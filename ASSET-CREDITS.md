@@ -10,7 +10,7 @@ The game loads the selected animal sprite batches locally from this repository. 
 
 ## Habitat background artwork
 
-The reef/beach, woodland/forest, safari/desert and arctic/snow-mountains backgrounds are from the [SpritePilot Free Pixel Art Backgrounds pack](https://spritepilot.com/free-game-assets/backgrounds).
+The woodland/forest, safari/desert and arctic/snow-mountains backgrounds use artwork from the [SpritePilot Free Pixel Art Backgrounds pack](https://spritepilot.com/free-game-assets/backgrounds). The reef uses the game's underwater scene artwork so fish remain visibly underwater rather than appearing over a beach scene.
 
 - License: CC0 1.0 Universal.
 - The game currently loads the 4x PNG scene artwork from SpritePilot's public asset URLs.
